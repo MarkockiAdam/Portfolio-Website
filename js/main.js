@@ -173,7 +173,7 @@
     if (window.Atlas) Atlas.render();
   }
   $$('.lang button').forEach(function (b) {
-    b.addEventListener('click', function () { store.set('lang', b.dataset.lang); applyLang(b.dataset.lang); blip([520]); });
+    b.addEventListener('click', function () { App.setLang(b.dataset.lang); });
   });
 
   /* ---------- reveal on scroll ---------- */
@@ -417,7 +417,12 @@
   applyLang(lang);
   paintIcons();
   requestAnimationFrame(function () { doc.classList.add('ready'); });
-  App.setLang = function (l) { store.set('lang', l); applyLang(l); blip([520]); };
+  App.setLang = function (l) {
+    store.set('lang', l); applyLang(l); blip([520]);
+    /* keep a shareable ?lang= in the address bar */
+    var q = location.search.replace(/([?&])lang=[a-z]{2}&?/, '$1').replace(/[?&]$/, '');
+    history.replaceState(null, '', location.pathname + (q ? q + '&' : '?') + 'lang=' + l + location.hash);
+  };
   App.setSkin = setSkin; App.toast = toast; App.blip = blip; App.once = once; App.store = store; App.esc = esc;
   applySkin(doc.dataset.skin);
   if (doc.dataset.picker) openPicker();

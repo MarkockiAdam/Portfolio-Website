@@ -61,6 +61,27 @@ API is down. The page shows the saved data instantly, then swaps in live data if
 Run it by hand any time: **Actions → Update GitHub heatmap → Run workflow**.
 (Scheduled runs start once this is merged into `main`.)
 
+## SEO and analytics
+
+- **Pre-rendered text:** `scripts/prerender.mjs` writes the projects, tools, timeline and CV into
+  `index.html` (between `<!--pre:…-->` markers) plus JSON-LD structured data. The
+  *Prerender for search engines* workflow re-runs it on every push to `main`, so after editing
+  `content.js` you don't need to do anything.
+- `robots.txt` + `sitemap.xml`; languages have their own URLs: `?lang=en`, `?lang=pl`, `?lang=fr`.
+- **Analytics:** Cloudflare Web Analytics (no cookies). Paste the token into the commented
+  `<script … beacon.min.js>` at the bottom of `index.html` and uncomment it.
+
+### Moving markockiadam.com to Cloudflare (free)
+1. Cloudflare → **Add a site** → `markockiadam.com` → **Free**.
+2. DNS: delete the old card.co records. Add `A @` → `185.199.108.153`, `185.199.109.153`,
+   `185.199.110.153`, `185.199.111.153` and `CNAME www` → `markockiadam.github.io`,
+   all **DNS only** (grey cloud).
+3. At your registrar, replace the nameservers with the two Cloudflare shows you.
+4. GitHub → **Settings → Pages → Custom domain** → `markockiadam.com` → **Enforce HTTPS**.
+5. Cloudflare → **Web Analytics → Add a site** → copy the token (see above).
+6. Google Search Console → add a **Domain** property → verify → submit
+   `https://markockiadam.com/sitemap.xml`. Then Bing Webmaster Tools → import from Google.
+
 ## What's inside
 
 | File | What it does |
@@ -74,5 +95,7 @@ Run it by hand any time: **Actions → Update GitHub heatmap → Run workflow**.
 | `js/main.js` | Languages, heatmap, hotbar, achievements, sound, CV chest |
 | `data/contributions.json` | Heatmap data, refreshed daily by the workflow |
 | `scripts/update-contributions.mjs` | The script the workflow runs |
+| `scripts/prerender.mjs` | Writes static HTML + structured data for search engines |
+| `robots.txt`, `sitemap.xml` | For search engines |
 
 Keyboard: press **1–6** to jump between sections, like a hotbar.
