@@ -68,8 +68,8 @@ Run it by hand any time: **Actions → Update GitHub heatmap → Run workflow**.
   *Prerender for search engines* workflow re-runs it on every push to `main`, so after editing
   `content.js` you don't need to do anything.
 - `robots.txt` + `sitemap.xml`; languages have their own URLs: `?lang=en`, `?lang=pl`, `?lang=fr`.
-- **Analytics:** Cloudflare Web Analytics (no cookies). Paste the token into the commented
-  `<script … beacon.min.js>` at the bottom of `index.html` and uncomment it.
+- **Analytics:** Cloudflare Web Analytics (no cookies) — beacon at the bottom of `index.html`;
+  view stats in Cloudflare → Analytics & Logs → Web Analytics.
 
 ### Moving markockiadam.com to Cloudflare (free)
 1. Cloudflare → **Add a site** → `markockiadam.com` → **Free**.
