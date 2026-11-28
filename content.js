@@ -260,6 +260,7 @@ window.SITE = {
   /* Interface text in each language. */
   i18n: {
     en: {
+      "atlas.map.detail": "Europe · detail", "atlas.legend.home": "Home base", "atlas.legend.loc": "Project location",
       "atlas.notice": "Event logged",
       "skin.label": "Style",
       "picker.title": "How do you want to explore?",
@@ -374,6 +375,7 @@ window.SITE = {
       "toast.explorer": "Explorer — you reached the end"
     },
     pl: {
+      "atlas.map.detail": "Europa · szczegóły", "atlas.legend.home": "Baza", "atlas.legend.loc": "Miejsce projektu",
       "atlas.notice": "Zdarzenie zarejestrowane",
       "skin.label": "Styl",
       "picker.title": "Jak chcesz zwiedzać?",
@@ -488,6 +490,7 @@ window.SITE = {
       "toast.explorer": "Odkrywca — dotarłeś do końca"
     },
     fr: {
+      "atlas.map.detail": "Europe · détail", "atlas.legend.home": "Base", "atlas.legend.loc": "Lieu de projet",
       "atlas.notice": "Événement enregistré",
       "skin.label": "Style",
       "picker.title": "Comment voulez-vous explorer ?",
