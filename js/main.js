@@ -173,7 +173,12 @@
     if (window.Atlas) Atlas.render();
   }
   $$('.lang button').forEach(function (b) {
-    b.addEventListener('click', function () { App.setLang(b.dataset.lang); });
+    b.addEventListener('click', function () {
+      var pk = b.closest('.picker');
+      if (!pk || matchMedia('(prefers-reduced-motion: reduce)').matches) return App.setLang(b.dataset.lang);
+      pk.classList.add('switching');
+      setTimeout(function () { App.setLang(b.dataset.lang); pk.classList.remove('switching'); }, 180);
+    });
   });
 
   /* ---------- reveal on scroll ---------- */

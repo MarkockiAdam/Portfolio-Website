@@ -525,10 +525,25 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
   color: #e6edf6; opacity: 0; transition: opacity .35s ease;
 }
 .picker.on { opacity: 1; }
-.picker-top { display: flex; justify-content: flex-end; padding: 16px var(--gutter); }
-.picker .lang { background: rgba(255, 255, 255, .08); }
 .picker-inner { align-self: center; width: min(980px, 100%); margin: 0 auto; padding: 8px var(--gutter) 48px; text-align: center; }
-.picker-name { font: 500 13px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; color: #8fa3ba; margin-bottom: 18px; }
+.picker-name { font: 500 13px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; color: #8fa3ba; margin-bottom: 26px; }
+.picker-langlabel { font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #c3cfdc; margin-bottom: 12px; }
+.picker .picker-langs {
+  display: inline-flex; gap: 8px; padding: 6px; margin-bottom: clamp(26px, 5vh, 44px); clip-path: none;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); border-radius: 999px;
+}
+.picker .picker-langs button {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px;
+  font: 600 16px/1 Inter, system-ui, sans-serif; letter-spacing: 0; color: #dfe7f1; background: transparent; border: 0; cursor: pointer;
+  transition: background-color .2s, color .2s, transform .15s;
+}
+.picker .picker-langs button:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.picker .picker-langs button[aria-pressed="true"] { background: #fff; color: #0f1a33; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
+.picker .picker-langs button:active { transform: scale(.97); }
+.picker .picker-langs .flag { font-size: 20px; line-height: 1; }
+.picker .picker-langs .lcode { display: none; }
+.picker-inner [data-i18n] { transition: opacity .18s ease; }
+.picker.switching .picker-inner [data-i18n] { opacity: 0; }
 .picker h1 { font-size: clamp(34px, 6vw, 64px); letter-spacing: -.035em; margin-bottom: clamp(28px, 5vh, 48px); }
 .picker-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; text-align: left; }
 .pick {
@@ -561,6 +576,9 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
 .pick-desc { color: #a8b6c6; font-size: 15px; line-height: 1.5; padding: 0 6px; }
 .picker-hint { margin-top: 26px; color: #8fa3ba; font-size: 14px; }
 @media (max-width: 640px) {
+  .picker-inner { padding-top: 28px; }
+  .picker .picker-langs { display: flex; width: 100%; gap: 4px; }
+  .picker .picker-langs button { flex: 1; justify-content: center; padding: 0 8px; gap: 7px; font-size: 15px; }
   .picker-cards { grid-template-columns: 1fr; }
   .pick-art { height: 120px; }
 }
@@ -607,3 +625,10 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
 
 /* longer headline words in Polish and French ("międzynarodowych", "internationales") */
 :lang(pl) .hero-title, :lang(fr) .hero-title { font-size: clamp(30px, 8vw, 100px); max-width: 15ch; }
+
+@media (max-width: 370px) {
+  .picker .picker-langs .lname { display: none; }
+  .picker .picker-langs .lcode { display: inline; }
+}
+.picker-inner { padding-top: clamp(40px, 9vh, 96px); }
+@media (max-width: 640px) { .picker-inner { padding-top: 28px; } }
