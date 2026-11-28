@@ -109,7 +109,9 @@
         '</article>' +
         '<article class="a-card a-mapcard span-7">' +
           '<div class="a-card-head"><h3>' + esc(T('atlas.map')) + '</h3><span class="a-readout mono" data-readout>LAT --.-- · LON --.--</span></div>' +
-          '<div class="a-map"><canvas data-map></canvas></div>' +
+          '<div class="a-map"><canvas data-map></canvas>' +
+            '<div class="a-inset"><span class="a-inset-tag">' + esc(T('atlas.map.detail')) + '</span><canvas data-inset></canvas></div></div>' +
+          '<ul class="a-legend a-maplegend"><li><i class="lg-home"></i>' + esc(T('atlas.legend.home')) + '</li><li><i class="lg-org"></i>' + esc(T('atlas.legend.loc')) + '</li><li><i class="lg-award"></i>' + esc(T('atlas.legend.award')) + '</li></ul>' +
         '</article>' +
         kpi(apps, 'atlas.kpi.apps', 'iOS ' + ios + ' · macOS ' + (apps - ios)) +
         kpi(tools, 'atlas.kpi.tools', 'Terra Cracovianum') +
@@ -262,7 +264,7 @@
       '<div class="a-grid">' +
         '<article class="a-card span-8"><div class="a-card-head"><h3>' + esc(T('atlas.weekly')) + '</h3><span class="a-readout mono" data-weekread></span></div><div class="a-chart" data-weekly></div></article>' +
         '<article class="a-card span-4 a-stats" data-stats></article>' +
-        '<article class="a-card span-12"><div class="a-card-head"><h3>' + esc(T('atlas.daily')) + '</h3>' + ext('https://github.com/' + S.github, 'GitHub', 'a-link sm') + '</div><div class="a-scroll"><svg class="a-heat" data-heat></svg></div></article>' +
+        '<article class="a-card span-12"><div class="a-card-head"><h3>' + esc(T('atlas.daily')) + '</h3>' + ext('https://github.com/' + S.github, 'GitHub', 'a-link sm') + '</div><div class="a-heatwrap"><ul class="a-daylabels" data-daylabels></ul><div class="a-scroll" data-heatscroll><svg class="a-heat" data-heat></svg></div></div></article>' +
       '</div></section>';
   }
   function drawSignals() {
@@ -309,21 +311,31 @@
       '<div><dt>' + esc(T('atlas.last7')) + '</dt><dd class="mono">' + fmtNum(last7) + '</dd></div>' +
       '<div><dt>' + esc(T('atlas.streak')) + '</dt><dd class="mono">' + streak + ' <small>' + esc(T('atlas.days')) + '</small></dd></div>' +
       '<div><dt>' + esc(T('atlas.best')) + '</dt><dd class="mono">' + fmtNum(best.count) + ' <small>' + esc(fmtDate(best.date)) + '</small></dd></div></dl>';
-    /* heatmap */
-    var cell = 11, gap = 3, first = new Date(days[0].date + 'T00:00:00').getDay(), cols = Math.ceil((days.length + first) / 7);
-    var colors = ['#252a31', '#184a90', '#215db0', '#2d72d2', '#8abbff'], cells = '';
+    /* heatmap: real pixel cells, day labels pinned, opens on the most recent weeks */
+    var hs = $('[data-heatscroll]'), gap = 3, first = new Date(days[0].date + 'T00:00:00').getDay(), cols = Math.ceil((days.length + first) / 7);
+    var avail = hs.clientWidth || 700, cell = Math.max(11, Math.min(20, Math.floor(avail / cols) - gap)), step = cell + gap, top = 18;
+    var colors = ['#252a31', '#184a90', '#215db0', '#2d72d2', '#8abbff'], cells = '', months = '', lastM = -1, lastX = -99;
     days.forEach(function (d, k) {
-      var c = Math.floor((k + first) / 7), r = (k + first) % 7;
-      cells += '<rect x="' + (28 + c * (cell + gap)) + '" y="' + (r * (cell + gap)) + '" width="' + cell + '" height="' + cell + '" rx="2" fill="' + colors[d.level] + '"><title>' + esc(fmtDate(d.date)) + ' · ' + d.count + '</title></rect>';
+      var c = Math.floor((k + first) / 7), r = (k + first) % 7, dt = new Date(d.date + 'T00:00:00');
+      cells += '<rect x="' + (c * step) + '" y="' + (top + r * step) + '" width="' + cell + '" height="' + cell + '" rx="2" fill="' + colors[d.level] + '"><title>' + esc(fmtDate(d.date)) + ' · ' + d.count + '</title></rect>';
+      if (dt.getMonth() !== lastM) {
+        var mx = (r === 0 ? c : c + 1) * step;
+        if (mx - lastX > 30 && mx < cols * step - 20) { months += '<text class="c-ax" x="' + mx + '" y="11">' + esc(dt.toLocaleDateString(lang(), { month: 'short' })) + '</text>'; lastX = mx; }
+        lastM = dt.getMonth();
+      }
     });
-    var labels = [1, 3, 5].map(function (r) {
-      var dt = new Date(2026, 10, 1 + r + (7 - new Date(2026, 10, 1).getDay()) % 7);
-      return '<text class="c-ax" x="0" y="' + (r * (cell + gap) + 9) + '">' + esc(dt.toLocaleDateString(lang(), { weekday: 'short' })) + '</text>';
-    }).join('');
-    var wpx = 28 + cols * (cell + gap);
-    hm.setAttribute('viewBox', '0 0 ' + wpx + ' ' + (7 * (cell + gap)));
-    hm.style.minWidth = Math.min(wpx, 720) + 'px';
-    hm.innerHTML = labels + cells;
+    var wpx = cols * step - gap, hpx = top + 7 * step - gap;
+    hm.setAttribute('width', wpx); hm.setAttribute('height', hpx); hm.setAttribute('viewBox', '0 0 ' + wpx + ' ' + hpx);
+    hm.innerHTML = months + cells;
+    var dl = $('[data-daylabels]');
+    if (dl) {
+      dl.style.paddingTop = top + 'px';
+      dl.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(function (r) {
+        var dt = new Date(2026, 10, 1 + r + (7 - new Date(2026, 10, 1).getDay()) % 7);   /* a Sunday + r */
+        return '<li style="height:' + step + 'px;line-height:' + cell + 'px">' + (r % 2 ? esc(dt.toLocaleDateString(lang(), { weekday: 'short' })) : '') + '</li>';
+      }).join('');
+    }
+    pinRight(hs);
     /* KPI sparkline */
     var sp = root.querySelector('.a-spark');
     if (sp) {
@@ -367,13 +379,13 @@
     return '<section class="a-sec" id="a-timeline" data-a-sec="timeline">' + head('timeline', '05', 'atlas.timeline', '2015 — 2027') +
       '<article class="a-card"><div class="a-card-head"><span class="a-readout mono" data-tlread></span>' +
       '<ul class="a-legend"><li><i class="lg-award"></i>' + esc(T('atlas.lane.award')) + '</li><li><i class="lg-proj"></i>' + esc(T('atlas.lane.work')) + '</li><li><i class="lg-org"></i>' + esc(T('atlas.lane.edu')) + '</li></ul></div>' +
-      '<div class="a-scroll"><svg class="a-tl" data-tl></svg></div></article></section>';
+      '<div class="a-tlwrap"><ul class="a-tl-labels" data-tllabels></ul><div class="a-scroll" data-tlscroll><svg class="a-tl" data-tl></svg></div></div></article></section>';
   }
   function drawTimeline() {
-    var svg = $('[data-tl]'); if (!svg) return;
-    var items = timelineItems(), Y0 = 2015, Y1 = 2028, W = 1000, LW = 280, R = 30, top = 30;
-    var H = top + items.length * R + 10, now = new Date();
-    var x = function (d) { return LW + (d.getFullYear() + d.getMonth() / 12 + d.getDate() / 365 - Y0) / (Y1 - Y0) * (W - LW - 16); };
+    var svg = $('[data-tl]'), sc = $('[data-tlscroll]'), lab = $('[data-tllabels]'); if (!svg || !sc) return;
+    var items = timelineItems(), Y0 = 2015, Y1 = 2028, R = 30, top = 30, pad = 10;
+    var W = Math.max(sc.clientWidth || 700, 640), H = top + items.length * R + 10, now = new Date();
+    var x = function (d) { return pad + (d.getFullYear() + d.getMonth() / 12 + d.getDate() / 365 - Y0) / (Y1 - Y0) * (W - pad * 2 - 6); };
     var col = { award: C.award, work: C.proj, edu: C.org };
     var g = '';
     for (var yr = Y0; yr <= Y1; yr++) {
@@ -384,8 +396,7 @@
     g += '<line class="c-today" x1="' + tx + '" x2="' + tx + '" y1="' + (top - 10) + '" y2="' + (H - 4) + '"/><text class="c-ax c-todayl" x="' + (tx + 4) + '" y="' + (H - 6) + '">' + esc(T('atlas.today')) + '</text>';
     items.forEach(function (it, i) {
       var cy = top + i * R + R / 2, x1 = x(it.span.start), x2 = Math.max(x1 + 6, x(it.span.end));
-      g += '<g class="tl-row" data-i="' + i + '" tabindex="0"><rect class="tl-band" x="0" y="' + (cy - R / 2) + '" width="' + W + '" height="' + R + '"/>' +
-        '<text class="tl-label" x="0" y="' + (cy + 4) + '">' + esc(it.label.length > 40 ? it.label.slice(0, 39) + '…' : it.label) + '</text>';
+      g += '<g class="tl-row" data-i="' + i + '" tabindex="0" aria-label="' + esc(it.label) + '"><rect class="tl-band" x="0" y="' + (cy - R / 2) + '" width="' + W + '" height="' + R + '"/>';
       if (it.point) {
         g += '<rect x="' + (x1 - 7) + '" y="' + (cy - 7) + '" width="14" height="14" transform="rotate(45 ' + x1 + ' ' + cy + ')" fill="' + col[it.lane] + '"/>';
       } else {
@@ -396,17 +407,39 @@
       }
       g += '</g>';
     });
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.innerHTML = g;
+    lab.style.paddingTop = top + 'px';
+    lab.innerHTML = items.map(function (it, i) {
+      return '<li data-i="' + i + '" title="' + esc(it.label) + '"><i style="background:' + col[it.lane] + '"></i><span>' + esc(it.label) + '</span></li>';
+    }).join('');
     var read = $('[data-tlread]'), idle = items.length + ' EVENTS';
     read.textContent = idle;
     var fmtM = function (d) { return d.toLocaleDateString(lang(), { month: 'short', year: 'numeric' }); };
-    $$('.tl-row', svg).forEach(function (r) {
-      var it = items[+r.dataset.i];
-      var show = function () { read.textContent = it.label + ' · ' + (it.point ? it.span.start.getFullYear() : fmtM(it.span.start) + ' — ' + (it.span.ongoing ? T('atlas.today') : fmtM(it.span.end))); };
-      r.addEventListener('mouseenter', show); r.addEventListener('focus', show);
-      r.addEventListener('mouseleave', function () { read.textContent = idle; });
+    var hl = function (i) {
+      $$('.tl-row', svg).forEach(function (r) { r.classList.toggle('hl', +r.dataset.i === i); });
+      $$('li', lab).forEach(function (l) { l.classList.toggle('hl', +l.dataset.i === i); });
+      if (i < 0) { read.textContent = idle; return; }
+      var it = items[i];
+      read.textContent = it.label + ' · ' + (it.point ? it.span.start.getFullYear() : fmtM(it.span.start) + ' — ' + (it.span.ongoing ? T('atlas.today') : fmtM(it.span.end)));
+    };
+    $$('.tl-row', svg).concat($$('li', lab)).forEach(function (r) {
+      var i = +r.dataset.i;
+      r.addEventListener('mouseenter', function () { hl(i); }); r.addEventListener('focus', function () { hl(i); });
+      r.addEventListener('mouseleave', function () { hl(-1); });
     });
+    pinRight(sc);
+  }
+
+  /* open wide charts on the most recent data; fade the edge that has more to scroll */
+  function pinRight(el) {
+    if (!el) return;
+    var fade = function () {
+      el.classList.toggle('can-left', el.scrollLeft > 4);
+      el.classList.toggle('can-right', el.scrollLeft < el.scrollWidth - el.clientWidth - 4);
+    };
+    if (!el.dataset.pinned) { el.dataset.pinned = '1'; el.addEventListener('scroll', fade, { passive: true }); }
+    requestAnimationFrame(function () { el.scrollLeft = el.scrollWidth; fade(); });
   }
 
   /* ---------- 06 dossier ---------- */
@@ -462,94 +495,145 @@
   }
 
   /* ---------- world map ---------- */
-  var PINS = [
-    { id: 'krk', lat: 50.06, lon: 19.94, name: 'Kraków', home: true, side: 'bl', sub: { en: 'Base · Krakow University of Economics · Terra Cracovianum', pl: 'Baza · Uniwersytet Ekonomiczny · Terra Cracovianum', fr: 'Base · Université d’économie · Terra Cracovianum' } },
-    { id: 'waw', lat: 52.23, lon: 21.01, name: { en: 'Warsaw', pl: 'Warszawa', fr: 'Varsovie' }, side: 'tr', sub: { en: 'World Embassies map', pl: 'Mapa „Ambasady świata”', fr: 'Carte « Ambassades du monde »' } },
-    { id: 'par', lat: 48.86, lon: 2.35, name: 'Paris', side: 'tl', sub: { en: 'World Embassies map · French A1–A2', pl: 'Mapa „Ambasady świata” · francuski A1–A2', fr: 'Carte « Ambassades du monde » · français A1–A2' } },
-    { id: 'cup', lat: 37.33, lon: -122.01, name: 'Cupertino', side: 'tr', sub: { en: 'Apple · Swift Student Challenge 2026 — SafePoland', pl: 'Apple · Swift Student Challenge 2026 — SafePoland', fr: 'Apple · Swift Student Challenge 2026 — SafePoland' } }
-  ];
-  var VIEW = { lon0: -132, lon1: 52, lat0: 74, lat1: -2 };
-  function drawMap() {
-    var cv = $('[data-map]'); if (!cv || !window.WORLD) return;
-    var box = cv.parentNode, dpr = Math.min(2, window.devicePixelRatio || 1);
-    var w = box.clientWidth, h = Math.round(w * (VIEW.lat0 - VIEW.lat1) / (VIEW.lon1 - VIEW.lon0) * 1.12);
-    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
-    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var px = function (lon, lat) { return [(lon - VIEW.lon0) / (VIEW.lon1 - VIEW.lon0) * w, (VIEW.lat0 - lat) / (VIEW.lat0 - VIEW.lat1) * h]; };
-    var Wd = window.WORLD, dots = [];
-    Wd.rows.forEach(function (row, r) {
-      var lat = Wd.latMax - r * Wd.step;
-      if (lat > VIEW.lat0 || lat < VIEW.lat1) return;
+  var PINS = {
+    krk: { lat: 50.06, lon: 19.94, name: 'Kraków', tag: { en: 'Base', pl: 'Baza', fr: 'Base' }, kind: 'home', sub: { en: 'Base · Krakow University of Economics · Terra Cracovianum', pl: 'Baza · Uniwersytet Ekonomiczny · Terra Cracovianum', fr: 'Base · Université d’économie · Terra Cracovianum' } },
+    waw: { lat: 52.23, lon: 21.01, name: { en: 'Warsaw', pl: 'Warszawa', fr: 'Varsovie' }, kind: 'loc', sub: { en: 'World Embassies map', pl: 'Mapa „Ambasady świata”', fr: 'Carte « Ambassades du monde »' } },
+    par: { lat: 48.86, lon: 2.35, name: 'Paris', kind: 'loc', sub: { en: 'World Embassies map · French A1–A2', pl: 'Mapa „Ambasady świata” · francuski A1–A2', fr: 'Carte « Ambassades du monde » · français A1–A2' } },
+    cup: { lat: 37.33, lon: -122.01, name: 'Cupertino', tag: 'Apple SSC', kind: 'award', sub: { en: 'Apple · Swift Student Challenge 2026 — SafePoland', pl: 'Apple · Swift Student Challenge 2026 — SafePoland', fr: 'Apple · Swift Student Challenge 2026 — SafePoland' } }
+  };
+  var MAIN = { lon0: -135, lon1: 50, lat0: 70, lat1: 12, stretch: 1.3, dot: 0.55, grid: true,
+    pins: [['cup', 'r'], ['krk', 'b'], ['waw', null], ['par', null]], arcs: [['krk', 'cup', 300]], box: { lon0: -6, lon1: 28, lat0: 57, lat1: 43 } };
+  var EURO = { lon0: -6, lon1: 28, lat0: 57, lat1: 43, stretch: 1.55, dot: 0.6, grid: false,
+    pins: [['par', 'l'], ['krk', 'b'], ['waw', 't']], arcs: [['krk', 'par', 700], ['krk', 'waw', 1000]] };
+  var map = { t0: 0, raf: 0, layers: [] };
+
+  function landLayer(cv, view, w, h, dpr) {
+    var off = document.createElement('canvas'); off.width = w * dpr; off.height = h * dpr;
+    var g = off.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var px = function (lon, lat) { return [(lon - view.lon0) / (view.lon1 - view.lon0) * w, (view.lat0 - lat) / (view.lat0 - view.lat1) * h]; };
+    if (view.grid) {
+      g.strokeStyle = 'rgba(143,153,168,.09)'; g.lineWidth = 1; g.fillStyle = '#5f6b7c'; g.font = '500 9.5px Inter, system-ui, sans-serif';
+      for (var lo = -120; lo <= 30; lo += 30) { var a = px(lo, 0)[0]; g.beginPath(); g.moveTo(a, 0); g.lineTo(a, h); g.stroke(); g.fillText(Math.abs(lo) + '°' + (lo < 0 ? 'W' : lo > 0 ? 'E' : ''), a + 3, h - 4); }
+      for (var la = 20; la <= 60; la += 20) { var b = px(0, la)[1]; g.beginPath(); g.moveTo(0, b); g.lineTo(w, b); g.stroke(); g.fillText(la + '°N', 3, b - 3); }
+    }
+    var Wd = window.WORLD, cell = w / (view.lon1 - view.lon0) * Wd.step, r = Math.max(0.6, cell * view.dot / 2);
+    var home = px(PINS.krk.lon, PINS.krk.lat), near = [];
+    g.fillStyle = '#323943'; g.beginPath();
+    Wd.rows.forEach(function (row, ri) {
+      var lat = Wd.latMax - ri * Wd.step;
+      if (lat > view.lat0 + 1 || lat < view.lat1 - 1) return;
       for (var c = 0; c < Wd.cols; c++) {
         if (!((parseInt(row[c >> 2], 16) >> (3 - (c & 3))) & 1)) continue;
         var lon = -180 + Wd.step / 2 + c * Wd.step;
-        if (lon < VIEW.lon0 || lon > VIEW.lon1) continue;
-        dots.push(px(lon, lat));
+        if (lon < view.lon0 - 1 || lon > view.lon1 + 1) continue;
+        var q = px(lon, lat);
+        if (Math.hypot(q[0] - home[0], q[1] - home[1]) < Math.max(14, w * 0.045)) { near.push(q); continue; }
+        g.moveTo(q[0] + r, q[1]); g.arc(q[0], q[1], r, 0, 6.2832);
       }
     });
-    var pins = PINS.map(function (p) { var q = px(p.lon, p.lat); return Object.assign({}, p, { x: q[0], y: q[1] }); });
-    var home = pins[0], t0 = performance.now(), hover = null;
-    var arcs = pins.slice(1).map(function (p, i) {
-      var d = Math.hypot(p.x - home.x, p.y - home.y);
-      return { p: p, cx: (p.x + home.x) / 2, cy: Math.min(p.y, home.y) - Math.max(18, d * 0.32), delay: 300 + i * 350 };
-    });
-    var dotR = Math.max(1.1, w / 520);
-    function frame(now) {
-      var t = reduce.matches ? 1e5 : now - t0;
-      g.clearRect(0, 0, w, h);
-      g.fillStyle = '#2f343c';
-      dots.forEach(function (d) { g.fillRect(d[0] - dotR, d[1] - dotR, dotR * 2, dotR * 2); });
-      g.fillStyle = 'rgba(76,144,240,.38)';
-      dots.forEach(function (d) { if (Math.hypot(d[0] - home.x, d[1] - home.y) < w * 0.07) g.fillRect(d[0] - dotR, d[1] - dotR, dotR * 2, dotR * 2); });
-      arcs.forEach(function (a) {
-        var k = Math.max(0, Math.min(1, (t - a.delay) / 900));
-        if (!k) return;
-        g.strokeStyle = a.p.id === 'cup' ? 'rgba(214,138,46,.9)' : 'rgba(76,144,240,.85)'; g.lineWidth = 1.5;
-        g.beginPath(); g.moveTo(home.x, home.y);
-        var steps = 40;
-        for (var s = 1; s <= Math.round(steps * k); s++) {
-          var u = s / steps, xx = (1 - u) * (1 - u) * home.x + 2 * (1 - u) * u * a.cx + u * u * a.p.x, yy = (1 - u) * (1 - u) * home.y + 2 * (1 - u) * u * a.cy + u * u * a.p.y;
-          g.lineTo(xx, yy);
-        }
-        g.stroke();
-        if (k >= 1 && !reduce.matches) {
-          var u2 = ((t - a.delay) % 2600) / 2600, cxp = (1 - u2) * (1 - u2) * home.x + 2 * (1 - u2) * u2 * a.cx + u2 * u2 * a.p.x, cyp = (1 - u2) * (1 - u2) * home.y + 2 * (1 - u2) * u2 * a.cy + u2 * u2 * a.p.y;
-          g.fillStyle = '#e6f0ff'; g.beginPath(); g.arc(cxp, cyp, 2, 0, 6.3); g.fill();
-        }
-      });
-      pins.forEach(function (p) {
-        var col = p.id === 'cup' ? C.award : C.org;
-        if (p.home) {
-          var ph = reduce.matches ? 0.5 : ((t % 2000) / 2000);
-          g.strokeStyle = 'rgba(76,144,240,' + (1 - ph) * 0.8 + ')'; g.lineWidth = 1.5;
-          g.beginPath(); g.arc(p.x, p.y, 5 + ph * 16, 0, 6.3); g.stroke();
-        }
-        g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, p.home ? 5 : 4, 0, 6.3); g.fill();
-        g.strokeStyle = '#1c2127'; g.lineWidth = 2; g.stroke();
-        var label = L(p.name).toUpperCase(), lx = p.x + (/r/.test(p.side) ? 10 : -10), ly = p.y + (/b/.test(p.side) ? 18 : -10);
-        g.font = '600 11px Inter, system-ui, sans-serif'; g.textAlign = /r/.test(p.side) ? 'left' : 'right';
-        var tw = g.measureText(label).width;
-        g.fillStyle = 'rgba(28,33,39,.92)'; g.fillRect(/r/.test(p.side) ? lx - 3 : lx - tw - 3, ly - 11, tw + 6, 15);
-        g.fillStyle = hover === p ? '#ffffff' : '#c9d4e0'; g.fillText(label, lx, ly);
-      });
-      if (state.visible && !reduce.matches) state.raf = requestAnimationFrame(frame);
+    g.fill();
+    g.fillStyle = 'rgba(76,144,240,.45)'; g.beginPath();
+    near.forEach(function (q) { g.moveTo(q[0] + r, q[1]); g.arc(q[0], q[1], r, 0, 6.2832); });
+    g.fill();
+    if (view.box) {
+      var b0 = px(view.box.lon0, view.box.lat0), b1 = px(view.box.lon1, view.box.lat1);
+      g.setLineDash([3, 3]); g.strokeStyle = 'rgba(138,187,255,.55)'; g.lineWidth = 1;
+      g.strokeRect(b0[0], b0[1], b1[0] - b0[0], b1[1] - b0[1]); g.setLineDash([]);
     }
-    cancelAnimationFrame(state.raf);
-    state.raf = requestAnimationFrame(frame);
+    return { off: off, px: px };
+  }
+
+  function drawPinLabel(g, w, h, x, y, text, side) {
+    g.font = '600 11px Inter, system-ui, sans-serif';
+    var tw = g.measureText(text).width, bw = tw + 10, bh = 18, lx, ly, lead = 14;
+    if (side === 'l') { lx = x - lead - bw; ly = y - bh / 2; }
+    else if (side === 't') { lx = x + 8; ly = y - lead - bh; }
+    else if (side === 'b') { lx = x + 8; ly = y + lead; }
+    else { lx = x + lead; ly = y - bh / 2; }
+    lx = Math.max(4, Math.min(w - bw - 4, lx)); ly = Math.max(4, Math.min(h - bh - 4, ly));
+    var ax = Math.max(lx, Math.min(lx + bw, x)), ay = Math.max(ly, Math.min(ly + bh, y));
+    g.strokeStyle = 'rgba(197,203,211,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(ax, ay); g.stroke();
+    g.fillStyle = 'rgba(37,42,49,.96)'; g.fillRect(lx, ly, bw, bh);
+    g.strokeStyle = '#404854'; g.strokeRect(lx + 0.5, ly + 0.5, bw - 1, bh - 1);
+    g.fillStyle = '#f6f7f9'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(text, lx + 5, ly + bh / 2 + 0.5);
+    g.textBaseline = 'alphabetic';
+  }
+
+  function paintLayer(Lr, t) {
+    var g = Lr.g, w = Lr.w, h = Lr.h, v = Lr.view, px = Lr.px;
+    g.clearRect(0, 0, w, h);
+    g.drawImage(Lr.land.off, 0, 0, w, h);
+    var bez = function (a, c, b, u) { return [(1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * c[0] + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * c[1] + u * u * b[1]]; };
+    v.arcs.forEach(function (arc) {
+      var A = PINS[arc[0]], B = PINS[arc[1]], a = px(A.lon, A.lat), b = px(B.lon, B.lat);
+      var d = Math.hypot(b[0] - a[0], b[1] - a[1]), c = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - Math.max(16, d * 0.28)];
+      var k = Math.max(0, Math.min(1, (t - arc[2]) / 1100)); if (!k) return;
+      g.strokeStyle = B.kind === 'award' ? 'rgba(214,138,46,.9)' : 'rgba(76,144,240,.9)'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(a[0], a[1]);
+      for (var s = 1; s <= Math.round(48 * k); s++) { var p = bez(a, c, b, s / 48); g.lineTo(p[0], p[1]); }
+      g.stroke();
+      if (k >= 1 && !reduce.matches) {
+        var u = ((t - arc[2] - 1100) % 2600) / 2600, q = bez(a, c, b, u);
+        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(q[0], q[1], 2, 0, 6.2832); g.fill();
+      }
+    });
+    v.pins.forEach(function (pp) {
+      var P = PINS[pp[0]], q = px(P.lon, P.lat), col = P.kind === 'award' ? C.award : C.org;
+      if (P.kind === 'home') {
+        var ph = reduce.matches ? 0.4 : (t % 2200) / 2200;
+        g.strokeStyle = 'rgba(76,144,240,' + (1 - ph) * 0.7 + ')'; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(q[0], q[1], 6 + ph * 16, 0, 6.2832); g.stroke();
+      }
+      var r = P.kind === 'home' ? 5.5 : pp[1] ? 4.5 : 3;
+      g.fillStyle = col; g.beginPath(); g.arc(q[0], q[1], r, 0, 6.2832); g.fill();
+      g.strokeStyle = '#1c2127'; g.lineWidth = 2; g.stroke();
+      if (P.kind === 'home') { g.fillStyle = '#fff'; g.beginPath(); g.arc(q[0], q[1], 1.8, 0, 6.2832); g.fill(); }
+      if (pp[1]) drawPinLabel(g, w, h, q[0], q[1], (L(P.name) + (P.tag ? ' · ' + L(P.tag) : '')).toUpperCase(), pp[1]);
+    });
+    if (Lr.hover) {
+      var hq = px(Lr.hover.lon, Lr.hover.lat);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.beginPath(); g.arc(hq[0], hq[1], 9, 0, 6.2832); g.stroke();
+    }
+  }
+
+  function setupLayer(cv, view) {
+    var box = cv.parentNode, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = Math.max(200, box.clientWidth), h = Math.round(w * (view.lat0 - view.lat1) / (view.lon1 - view.lon0) * view.stretch);
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var land = landLayer(cv, view, w, h, dpr);
+    var Lr = { cv: cv, g: g, w: w, h: h, view: view, land: land, px: land.px, hover: null };
     var tip = $('.a-tip'), read = $('[data-readout]');
     cv.onmousemove = function (e) {
       var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-      var lon = VIEW.lon0 + mx / w * (VIEW.lon1 - VIEW.lon0), lat = VIEW.lat0 - my / h * (VIEW.lat0 - VIEW.lat1);
-      read.textContent = 'LAT ' + lat.toFixed(2) + ' · LON ' + lon.toFixed(2);
-      hover = null;
-      pins.forEach(function (p) { if (Math.hypot(p.x - mx, p.y - my) < 14) hover = p; });
-      if (hover) {
-        tip.hidden = false; tip.innerHTML = '<b>' + esc(L(hover.name)) + '</b><span class="mono dim">' + hover.lat.toFixed(2) + '°N ' + Math.abs(hover.lon).toFixed(2) + '°' + (hover.lon < 0 ? 'W' : 'E') + '</span><span>' + esc(L(hover.sub)) + '</span>';
-        tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+      var lon = view.lon0 + mx / w * (view.lon1 - view.lon0), lat = view.lat0 - my / h * (view.lat0 - view.lat1);
+      if (read) read.textContent = 'LAT ' + lat.toFixed(2) + ' · LON ' + lon.toFixed(2);
+      Lr.hover = null;
+      view.pins.forEach(function (pp) { var P = PINS[pp[0]], q = Lr.px(P.lon, P.lat); if (Math.hypot(q[0] - mx, q[1] - my) < 13) Lr.hover = P; });
+      if (Lr.hover) {
+        var P = Lr.hover;
+        tip.hidden = false;
+        tip.innerHTML = '<b>' + esc(L(P.name)) + '</b><span class="mono dim">' + P.lat.toFixed(2) + '°N ' + Math.abs(P.lon).toFixed(2) + '°' + (P.lon < 0 ? 'W' : 'E') + '</span><span>' + esc(L(P.sub)) + '</span>';
+        tip.style.left = Math.min(innerWidth - 290, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
       } else tip.hidden = true;
-      if (reduce.matches) frame(performance.now());
+      if (reduce.matches) paintLayer(Lr, 1e6);
     };
-    cv.onmouseleave = function () { tip.hidden = true; hover = null; read.textContent = 'LAT --.-- · LON --.--'; };
+    cv.onmouseleave = function () { tip.hidden = true; Lr.hover = null; if (read) read.textContent = 'LAT --.-- · LON --.--'; if (reduce.matches) paintLayer(Lr, 1e6); };
+    return Lr;
+  }
+
+  function drawMap() {
+    var cm = $('[data-map]'), ci = $('[data-inset]'); if (!cm || !window.WORLD) return;
+    if (!map.t0) map.t0 = performance.now();          /* kept across redraws, so arcs never restart */
+    map.layers = [setupLayer(cm, MAIN)];
+    if (ci) map.layers.push(setupLayer(ci, EURO));
+    cancelAnimationFrame(map.raf);
+    var frame = function (now) {
+      var t = reduce.matches ? 1e6 : now - map.t0;
+      map.layers.forEach(function (Lr) { paintLayer(Lr, t); });
+      if (state.visible && !reduce.matches) map.raf = requestAnimationFrame(frame);
+    };
+    frame(performance.now());
   }
 
   /* ---------- command palette ---------- */
@@ -682,8 +766,11 @@
     if (n >= 1 && n <= SECTIONS.length && $('.a-palette').hidden) { e.preventDefault(); go(SECTIONS[n - 1][0]); }
   }
   addEventListener('keydown', onKey);
-  var rz;
-  addEventListener('resize', function () { if (!state.visible) return; clearTimeout(rz); rz = setTimeout(drawMap, 150); });
+  var rz, lastW = 0;
+  addEventListener('resize', function () {
+    if (!state.visible) return; clearTimeout(rz);
+    rz = setTimeout(function () { var w = root.clientWidth; if (w === lastW) return; lastW = w; drawMap(); drawTimeline(); drawSignals(); }, 150);
+  });
 
   /* ---------- public ---------- */
   function render() {
@@ -692,7 +779,7 @@
     state.timers.forEach(clearTimeout); state.timers = [];
     root.innerHTML = shell();
     wire(); renderAssetRows(); drawGraph(); drawTimeline(); drawSignals();
-    requestAnimationFrame(drawMap);
+    requestAnimationFrame(function () { lastW = root.clientWidth; drawMap(); drawTimeline(); drawSignals(); });
     tickClock();
     if (location.hash === '#cv') declassify(true);
     scrollTo(0, y);
@@ -715,7 +802,7 @@
       clearInterval(state.clock); state.clock = setInterval(tickClock, 1000);
       if (location.hash === '#cv') later(function () { go('dossier'); }, 200);
     },
-    hide: function () { state.visible = false; clearInterval(state.clock); cancelAnimationFrame(state.raf); closePalette(); root.innerHTML = ''; },
+    hide: function () { state.visible = false; map.t0 = 0; clearInterval(state.clock); cancelAnimationFrame(state.raf); cancelAnimationFrame(map.raf); closePalette(); root.innerHTML = ''; },
     onHeat: function () { if (state.visible) drawSignals(); }
   };
   if (doc.dataset.skin === 'atlas') window.Atlas.show();

@@ -1,7 +1,7 @@
 // Builds js/worldmap-data.js: a dot grid of the world's land for the ATLAS map.
 // Run once (output is committed):
 //   mkdir /tmp/wm && cd /tmp/wm && npm i world-atlas@2 d3-geo@3 topojson-client@3
-//   node scripts/build-worldmap.mjs /tmp/wm
+//   node scripts/build-worldmap.mjs /tmp/wm [step°, default 1]
 import { createRequire } from 'node:module';
 import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -12,7 +12,7 @@ const land = require('world-atlas/land-110m.json');
 const { feature } = require('topojson-client');
 const { geoContains } = await import(pathToFileURL(require.resolve('d3-geo')).href);
 
-const STEP = 2, LAT_MAX = 80, LAT_MIN = -58;
+const STEP = +(process.argv[3] || 1), LAT_MAX = 80, LAT_MIN = -58;
 const shape = feature(land, land.objects.land);
 const cols = 360 / STEP, rows = [];
 for (let lat = LAT_MAX; lat >= LAT_MIN; lat -= STEP) {
