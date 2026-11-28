@@ -497,14 +497,13 @@
   /* ---------- world map ---------- */
   var PINS = {
     krk: { lat: 50.06, lon: 19.94, name: 'Kraków', tag: { en: 'Base', pl: 'Baza', fr: 'Base' }, kind: 'home', sub: { en: 'Base · Krakow University of Economics · Terra Cracovianum', pl: 'Baza · Uniwersytet Ekonomiczny · Terra Cracovianum', fr: 'Base · Université d’économie · Terra Cracovianum' } },
-    waw: { lat: 52.23, lon: 21.01, name: { en: 'Warsaw', pl: 'Warszawa', fr: 'Varsovie' }, kind: 'loc', sub: { en: 'World Embassies map', pl: 'Mapa „Ambasady świata”', fr: 'Carte « Ambassades du monde »' } },
     par: { lat: 48.86, lon: 2.35, name: 'Paris', kind: 'loc', sub: { en: 'World Embassies map · French A1–A2', pl: 'Mapa „Ambasady świata” · francuski A1–A2', fr: 'Carte « Ambassades du monde » · français A1–A2' } },
     cup: { lat: 37.33, lon: -122.01, name: 'Cupertino', tag: 'Apple SSC', kind: 'award', sub: { en: 'Apple · Swift Student Challenge 2026 — SafePoland', pl: 'Apple · Swift Student Challenge 2026 — SafePoland', fr: 'Apple · Swift Student Challenge 2026 — SafePoland' } }
   };
   var MAIN = { lon0: -135, lon1: 50, lat0: 70, lat1: 12, stretch: 1.3, dot: 0.55, grid: true,
-    pins: [['cup', 'r'], ['krk', 'b'], ['waw', null], ['par', null]], arcs: [['krk', 'cup', 300]], box: { lon0: -6, lon1: 28, lat0: 57, lat1: 43 } };
+    pins: [['cup', 'r'], ['krk', 'b'], ['par', null]], arcs: [['krk', 'cup', 300]], box: { lon0: -6, lon1: 28, lat0: 57, lat1: 43 } };
   var EURO = { lon0: -6, lon1: 28, lat0: 57, lat1: 43, stretch: 1.55, dot: 0.6, grid: false,
-    pins: [['par', 'l'], ['krk', 'b'], ['waw', 't']], arcs: [['krk', 'par', 700], ['krk', 'waw', 1000]] };
+    pins: [['par', 'l'], ['krk', 'b']], arcs: [['krk', 'par', 700]] };
   var map = { t0: 0, raf: 0, layers: [] };
 
   function landLayer(cv, view, w, h, dpr) {
