@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- Social share card (1200×630). Rendered to assets/og.jpg by scripts/make-og.mjs.
+     og-sky.png and og-globe.png are captured from the live site by the same script. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #0b0c0e; }
+  body { position: relative; font-family: Inter, system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+
+  /* left: the PIXEL world */
+  .sky { position: absolute; inset: 0 auto 0 0; width: 760px; background: url(og-sky.png) center / cover; image-rendering: pixelated; }
+  .sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 42, 120, .55), rgba(20, 42, 120, .15) 70%, transparent); }
+
+  /* right: the ATLAS console, with a stepped pixel edge where the two worlds meet */
+  .atlas {
+    position: absolute; inset: 0 0 0 auto; width: 540px; background-color: #0b0c0e;
+    background-image: radial-gradient(rgba(143, 153, 168, .16) 1px, transparent 1.3px); background-size: 18px 18px;
+    clip-path: polygon(80px 0, 100% 0, 100% 100%, 0 100%, 0 560px, 10px 560px, 10px 490px, 20px 490px, 20px 420px, 30px 420px, 30px 350px, 40px 350px, 40px 280px, 50px 280px, 50px 210px, 60px 210px, 60px 140px, 70px 140px, 70px 70px, 80px 70px);
+  }
+  .globe { position: absolute; right: 6px; top: 53%; width: 520px; transform: translateY(-50%); opacity: .95; }
+  .atlas::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 60% at 70% 50%, transparent 40%, rgba(11, 12, 14, .55)); }
+  .console {
+    position: absolute; right: 40px; top: 40px; z-index: 2; display: flex; align-items: center; gap: 8px;
+    font: 500 13px "JetBrains Mono", monospace; letter-spacing: .08em; color: #c5cbd3;
+    padding: 8px 12px; border-radius: 8px; background: rgba(18, 20, 24, .85); border: 1px solid #2e333b;
+  }
+  .console i { width: 8px; height: 8px; border-radius: 50%; background: #32a467; box-shadow: 0 0 10px #32a467; }
+
+  /* content */
+  .content { position: absolute; left: 64px; top: 58px; width: 700px; z-index: 3; }
+  .url { display: inline-flex; align-items: center; gap: 10px; font: 400 15px Silkscreen, monospace; letter-spacing: .06em; color: #eaf0ff; text-transform: uppercase; }
+  .url b { width: 10px; height: 10px; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .25); }
+  .who { display: flex; align-items: center; gap: 24px; margin-top: 34px; }
+  .face { width: 124px; height: 124px; border-radius: 50%; object-fit: cover; object-position: 50% 32%; border: 4px solid #fff; box-shadow: 0 14px 40px rgba(6, 14, 50, .55); }
+  h1 { font: 700 76px/0.95 "Inter Tight", Inter, sans-serif; letter-spacing: -.045em; text-shadow: 0 2px 24px rgba(10, 25, 90, .5); }
+  .tag { margin-top: 26px; font: 600 32px/1.15 "Inter Tight", Inter, sans-serif; letter-spacing: -.02em; color: #fff; text-shadow: 0 2px 18px rgba(10, 25, 90, .55); }
+  .tag span { color: #cfe0ff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .chip { display: inline-flex; align-items: center; gap: 9px; padding: 10px 14px; border-radius: 999px; font: 600 16px Inter, sans-serif; background: rgba(12, 22, 70, .55); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(6px); }
+  .chip.gold { background: #f7c948; color: #3a2a00; border-color: #f7c948; }
+  .chip img { width: 26px; height: 26px; padding: 3px; background: #3a2a00; border-radius: 4px; }
+  .apps { position: absolute; left: 64px; bottom: 48px; z-index: 3; display: flex; align-items: center; gap: 12px; }
+  .apps img { width: 52px; height: 52px; border-radius: 13px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .5), 0 8px 20px rgba(6, 14, 50, .5); }
+  .apps span { margin-left: 8px; font: 500 15px Inter, sans-serif; color: #e3ebff; text-shadow: 0 1px 10px rgba(10, 25, 90, .6); }
+  .modes { position: absolute; right: 40px; bottom: 40px; z-index: 3; display: flex; gap: 6px; font: 500 13px "JetBrains Mono", monospace; letter-spacing: .06em; }
+  .modes span { padding: 7px 11px; border-radius: 6px; border: 1px solid #2e333b; background: rgba(18, 20, 24, .85); color: #c5cbd3; }
+  .modes span.on { background: #f6f7f9; color: #0b0c0e; border-color: #f6f7f9; }
+</style>
+</head>
+<body>
+  <div class="sky"></div>
+  <div class="atlas"><img class="globe" src="og-globe.png" alt=""></div>
+  <div class="console"><i></i>COMMON OPERATING PICTURE</div>
+
+  <div class="content">
+    <div class="url"><b></b>markockiadam.com</div>
+    <div class="who">
+      <img class="face" src="../assets/adam-illustrated.jpg" alt="">
+      <h1>Adam<br>Markocki</h1>
+    </div>
+    <p class="tag">Passionate builder. <span>Student of IR.</span></p>
+    <div class="chips">
+      <span class="chip gold"><img src="trophy.svg" alt="">Swift Student Challenge Winner 2026</span>
+      <span class="chip">Terra Cracovianum · President</span>
+      <span class="chip">Kraków 🇵🇱</span>
+    </div>
+  </div>
+
+  <div class="apps">
+    <img src="../assets/projects/safepoland.png" alt="">
+    <img src="../assets/projects/easel.png" alt="">
+    <img src="../assets/projects/bookworm.png" alt="">
+    <img src="../assets/projects/timebox.png" alt="">
+    <img src="../assets/projects/warashi.png" alt="">
+    <span>5 apps · 6 think-tank tools</span>
+  </div>
+  <div class="modes"><span class="on">PIXEL</span><span>ATLAS</span><span>EN · PL · FR</span></div>
+</body>
+</html>
