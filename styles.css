@@ -604,3 +604,6 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
 .pbtn.main { --ring: transparent; }
 .toast { box-shadow: none; --rw: 2px; --ring: rgba(255, 255, 255, .16); }
 [data-skin="atlas"] .toast::after { display: none; }
+
+/* longer headline words in Polish and French ("międzynarodowych", "internationales") */
+:lang(pl) .hero-title, :lang(fr) .hero-title { font-size: clamp(30px, 8vw, 100px); max-width: 15ch; }
