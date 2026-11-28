@@ -58,8 +58,10 @@
     }).join('');
     var skins = '<button type="button" data-a-skin="pixel" aria-pressed="false">PIXEL</button><button type="button" data-a-skin="atlas" aria-pressed="true">ATLAS</button>';
     var rail = SECTIONS.map(function (s, i) {
-      return '<a href="#a-' + s[0] + '" data-a-nav="' + s[0] + '">' + ico(s[0]) + '<span>' + esc(T(s[1])) + '</span><kbd>' + (i + 1) + '</kbd></a>';
-    }).join('');
+      return '<a href="#a-' + s[0] + '" data-a-nav="' + s[0] + '"><i class="a-step"></i>' + ico(s[0]) +
+        '<span class="a-rl"><b><em>' + ('0' + (i + 1)) + '</em>' + esc(T(s[1])) + '</b><small data-sub="' + s[0] + '">' + esc(railSub(s[0])) + '</small></span><kbd>' + (i + 1) + '</kbd></a>';
+    }).join('') +
+      '<div class="a-progress"><p><span>' + esc(T('atlas.explored')) + '</span><b class="mono" data-prog>0%</b></p><div class="a-dots"><i data-progbar></i></div><small data-left></small></div>';
     return '' +
       '<header class="a-bar">' +
         '<a class="a-brand" href="#a-overview" aria-label="ATLAS, Adam Markocki">' +
@@ -74,6 +76,8 @@
       '</header>' +
       '<nav class="a-rail" aria-label="Sections">' + rail + '</nav>' +
       '<main class="a-main" id="a-main">' +
+        '<div class="a-cophead"><div><p class="a-cop-k mono">ATLAS · ' + esc(T('atlas.profiles')) + ' / AM-0001</p><h1 class="a-cop-t">' + esc(T('atlas.cop')) + '</h1></div>' +
+          '<p class="a-cop-u"><span class="a-livebadge"><i></i>LIVE</span><span data-updated>' + esc(T('atlas.updated')) + ' —</span></p></div>' +
         sOverview() + sGraph() + sAssets() + sOps() + sSignals() + sTimeline() + sDossier() + sContact() +
         '<footer class="a-foot"><span>© 2026 Adam Markocki · ' + esc(T('footer.made')) + '</span><span class="mono">SRC: GITHUB · APP STORE · TERRACRACOVIANUM.ORG</span></footer>' +
       '</main>' +
@@ -82,48 +86,13 @@
         '<div class="a-pal-list" role="listbox"></div><p class="a-pal-hint">' + esc(T('atlas.pal.hint')) + '</p></div></div>' +
       '<div class="a-tip" role="tooltip" hidden></div>';
   }
+  function railSub(id) {
+    var n = { assets: S.projects.length, ops: S.collab ? S.collab.items.length : 0, timeline: timelineItems ? timelineItems().length : 0, signals: App.heat.total > 0 ? fmtNum(App.heat.total) : '—' }[id];
+    return T('atlas.sub.' + id).replace('{n}', n == null ? '' : n).replace('{state}', T(state.declassified ? 'atlas.declassified' : 'atlas.restricted'));
+  }
   var head = function (id, idx, key, meta) {
-    return '<header class="a-head"><span class="a-idx">' + idx + '</span><h2>' + esc(T(key)) + '</h2>' + (meta ? '<span class="a-meta">' + meta + '</span>' : '') + '</header>';
+    return '<header class="a-head"><span class="a-idx">' + esc(T('atlas.section')).toUpperCase() + ' · ' + idx + ' / 0' + SECTIONS.length + '</span><h2>' + esc(T(key)) + '</h2>' + (meta ? '<span class="a-meta">' + meta + '</span>' : '') + '</header>';
   };
-
-  /* ---------- 01 overview ---------- */
-  function sOverview() {
-    var langs = (S.cv && S.cv.languages || []).map(function (l) { return esc(L(l.name)) + ' <span class="dim">' + esc(L(l.level)) + '</span>'; }).join(' · ');
-    var title = T('hero.title').replace(/<br\s*\/?>/gi, ' ');
-    var apps = S.projects.length, ios = S.projects.filter(function (p) { return /iOS/.test(p.platform || ''); }).length;
-    var tools = S.collab ? S.collab.items.length : 0;
-    return '<section class="a-sec" id="a-overview" data-a-sec="overview">' + head('overview', '01', 'atlas.nav.overview', 'SUBJECT · AM-0001') +
-      '<div class="a-grid">' +
-        '<article class="a-card a-subject span-5">' +
-          '<div class="a-subj-top">' +
-            '<div class="a-photo"><img src="' + esc(S.photo) + '" alt="Adam Markocki" width="132" height="132"><span class="a-ret"></span></div>' +
-            '<div><span class="a-chip">' + esc(T('atlas.classification')) + '</span><h1>MARKOCKI, ADAM</h1><p class="a-sub">' + esc(title) + '</p></div>' +
-          '</div>' +
-          '<dl class="a-facts">' +
-            '<dt>' + esc(T('atlas.base')) + '</dt><dd>Kraków, PL <span class="mono dim">50.06°N 19.94°E</span></dd>' +
-            '<dt>' + esc(T('atlas.role')) + '</dt><dd>' + esc(T('atlas.roleval')) + '</dd>' +
-            '<dt>' + esc(T('atlas.affiliation')) + '</dt><dd>Krakow University of Economics<br>Terra Cracovianum</dd>' +
-            '<dt>' + esc(T('atlas.distinction')) + '</dt><dd class="amber">◆ ' + esc(T('toast.ssc')) + '</dd>' +
-            '<dt>' + esc(T('atlas.kpi.langs')) + '</dt><dd>' + langs + '</dd>' +
-          '</dl>' +
-        '</article>' +
-        '<article class="a-card a-mapcard span-7">' +
-          '<div class="a-card-head"><h3>' + esc(T('atlas.map')) + '</h3><span class="a-readout mono" data-readout>LAT --.-- · LON --.--</span></div>' +
-          '<div class="a-map"><canvas data-map></canvas>' +
-            '<div class="a-inset"><span class="a-inset-tag">' + esc(T('atlas.map.detail')) + '</span><canvas data-inset></canvas></div></div>' +
-          '<ul class="a-legend a-maplegend"><li><i class="lg-home"></i>' + esc(T('atlas.legend.home')) + '</li><li><i class="lg-org"></i>' + esc(T('atlas.legend.loc')) + '</li><li><i class="lg-award"></i>' + esc(T('atlas.legend.award')) + '</li></ul>' +
-        '</article>' +
-        kpi(apps, 'atlas.kpi.apps', 'iOS ' + ios + ' · macOS ' + (apps - ios)) +
-        kpi(tools, 'atlas.kpi.tools', 'Terra Cracovianum') +
-        kpi(App.heat.total > 0 ? App.heat.total : 0, 'atlas.kpi.contrib', 'github.com/' + S.github, 'contrib') +
-        kpi((S.cv && S.cv.languages || []).length, 'atlas.kpi.langs', 'PL · EN · FR') +
-      '</div></section>';
-  }
-  function kpi(n, key, sub, id) {
-    return '<article class="a-card a-kpi span-3"' + (id ? ' data-kpi="' + id + '"' : '') + '><span class="a-kpi-label">' + esc(T(key)) + '</span>' +
-      '<b class="a-kpi-num mono" data-count="' + n + '">0</b><span class="a-kpi-sub mono">' + esc(sub) + '</span>' +
-      (id === 'contrib' ? '<svg class="a-spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"></svg>' : '') + '</article>';
-  }
 
   /* ---------- link graph ---------- */
   function graphModel() {
@@ -340,7 +309,13 @@
     var sp = root.querySelector('.a-spark');
     if (sp) {
       var sx = function (i) { return i * 120 / Math.max(1, weeks.length - 1); }, sy = function (v) { return 26 - v / nice * 24; };
-      sp.innerHTML = '<path d="' + weeks.map(function (w, i) { return (i ? 'L' : 'M') + sx(i).toFixed(1) + ' ' + sy(w.n).toFixed(1); }).join('') + '" fill="none" stroke="#4c90f0" stroke-width="1.5"/>';
+      var sx2 = function (i) { return i * 120 / Math.max(1, weeks.length - 1); }, sy2 = function (v) { return 40 - v / nice * 30; };
+      var ln = weeks.map(function (w, i) { return (i ? 'L' : 'M') + sx2(i).toFixed(1) + ' ' + sy2(w.n).toFixed(1); }).join('');
+      sp.innerHTML = '<defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c90f0" stop-opacity=".28"/><stop offset="1" stop-color="#4c90f0" stop-opacity="0"/></linearGradient></defs>' +
+        '<path d="' + ln + 'L120 40L0 40Z" fill="url(#kg)"/><path d="' + ln + '" fill="none" stroke="#4c90f0" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
+      var dl = root.querySelector('[data-delta]'); if (dl) dl.textContent = '+' + fmtNum(last7) + ' · 7d';
+      var sb = root.querySelector('[data-sub="signals"]'); if (sb) sb.textContent = railSub('signals');
+      var up = root.querySelector('[data-updated]'); if (up) up.textContent = T('atlas.updated') + ' ' + fmtDate(days[days.length - 1].date);
     }
     var k = root.querySelector('[data-kpi="contrib"] .a-kpi-num');
     if (k && total) { k.dataset.count = total; if (k.dataset.done) k.textContent = fmtNum(total); }
@@ -470,6 +445,7 @@
     $$('.rd', body).forEach(function (r) { r.style.setProperty('--d', Math.round((r.offsetTop / h) * 1100) + 'ms'); });
     var done = function () {
       var stamp = $('.a-stamp', file); stamp.textContent = T('atlas.declassified'); stamp.classList.add('ok');
+      var dsub = $('[data-sub="dossier"]'); if (dsub) dsub.textContent = railSub('dossier');
       $('.a-note', file).textContent = T('atlas.cleared');
       var b = $('[data-declassify]', file); if (b) b.remove();
     };
@@ -494,145 +470,283 @@
       '</article><article class="a-card span-5"><h3>Channels</h3><ul class="a-socials">' + socials + '</ul></article></div></section>';
   }
 
-  /* ---------- world map ---------- */
+  /* ---------- 01 overview ---------- */
+  function sOverview() {
+    var langs = (S.cv && S.cv.languages || []).map(function (l) { return esc(L(l.name)) + ' <span class="dim">' + esc(L(l.level)) + '</span>'; }).join(' · ');
+    var title = T('hero.title').replace(/<br\s*\/?>/gi, ' ');
+    return '<section class="a-sec" id="a-overview" data-a-sec="overview">' + head('overview', '01', 'atlas.nav.overview', 'SUBJECT · AM-0001') +
+      '<div class="a-grid">' +
+        '<article class="a-card a-kpi a-status span-3"><span class="a-kpi-label">' + esc(T('atlas.status')) + '</span>' +
+          '<b class="a-status-word">' + esc(T('atlas.statusval')) + '</b><span class="a-kpi-sub">' + esc(T('atlas.statussub')) + '</span></article>' +
+        kpi(App.heat.total > 0 ? App.heat.total : 0, 'atlas.kpi.contrib', 'github.com/' + S.github, 'contrib') +
+        kpi(S.projects.length, 'atlas.kpi.apps', 'iOS ' + S.projects.filter(function (p) { return /iOS/.test(p.platform || ''); }).length + ' · macOS ' + S.projects.filter(function (p) { return !/iOS/.test(p.platform || ''); }).length, 'apps') +
+        kpi((S.cv && S.cv.languages || []).length, 'atlas.kpi.langs', 'PL · EN · FR') +
+        '<article class="a-card a-subject span-5">' +
+          '<div class="a-subj-top">' +
+            '<div class="a-photo"><img src="' + esc(S.photo) + '" alt="Adam Markocki" width="132" height="132"><span class="a-ret"></span></div>' +
+            '<div><span class="a-chip">' + esc(T('atlas.classification')) + '</span><h1>MARKOCKI, ADAM</h1><p class="a-sub">' + esc(title) + '</p></div>' +
+          '</div>' +
+          '<dl class="a-facts">' +
+            '<dt>' + esc(T('atlas.base')) + '</dt><dd>Kraków, PL <span class="mono dim">50.06°N 19.94°E</span></dd>' +
+            '<dt>' + esc(T('atlas.role')) + '</dt><dd>' + esc(T('atlas.roleval')) + '</dd>' +
+            '<dt>' + esc(T('atlas.affiliation')) + '</dt><dd>Krakow University of Economics<br>Terra Cracovianum</dd>' +
+            '<dt>' + esc(T('atlas.distinction')) + '</dt><dd class="amber">◆ ' + esc(T('toast.ssc')) + '</dd>' +
+            '<dt>' + esc(T('atlas.kpi.langs')) + '</dt><dd>' + langs + '</dd>' +
+          '</dl>' +
+        '</article>' +
+        sMix() +
+        sGlobe() +
+      '</div></section>';
+  }
+  function kpi(n, key, sub, id) {
+    return '<article class="a-card a-kpi span-3"' + (id ? ' data-kpi="' + id + '"' : '') + '>' +
+      (id === 'contrib' ? '<svg class="a-spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"></svg>' : '') +
+      '<span class="a-kpi-label">' + esc(T(key)) + '</span>' +
+      (id === 'contrib' ? '<span class="a-delta" data-delta></span>' : '') +
+      '<b class="a-kpi-num mono" data-count="' + n + '">0</b><span class="a-kpi-sub">' + esc(sub) + '</span></article>';
+  }
+
+  /* shipped-work breakdown: one big number, a segmented bar, and the split */
+  function sMix() {
+    var ios = S.projects.filter(function (p) { return /iOS/.test(p.platform || ''); }).length;
+    var mac = S.projects.length - ios, web = S.collab ? S.collab.items.length : 0, total = ios + mac + web || 1;
+    var parts = [['ios', ios, 'atlas.mix.ios', C.org], ['mac', mac, 'atlas.mix.mac', C.proj], ['web', web, 'atlas.mix.web', C.award]];
+    var pct = function (n) { return Math.round(n / total * 100); };
+    return '<article class="a-card a-mix span-7">' +
+      '<div class="a-card-head"><div><h3>' + esc(T('atlas.shipped')) + '</h3><p class="a-note">' + esc(T('atlas.mix.sub')) + '</p></div></div>' +
+      '<div class="a-mix-hero"><b class="mono" data-count="' + total + '">0</b><span>' + esc(T('atlas.mix.unit')) + '</span></div>' +
+      '<div class="a-mix-bar" role="img" aria-label="' + parts.map(function (p) { return T(p[2]) + ' ' + pct(p[1]) + '%'; }).join(', ') + '">' +
+        parts.map(function (p) { return '<i style="flex:' + p[1] + ';background:' + p[3] + '"></i>'; }).join('') + '</div>' +
+      '<ul class="a-mix-cols">' + parts.map(function (p) {
+        return '<li><b class="mono">' + pct(p[1]) + '<small>%</small></b><span><i style="background:' + p[3] + '"></i>' + esc(T(p[2])) + '</span><em class="mono">' + p[1] + '</em></li>';
+      }).join('') + '</ul></article>';
+  }
+
+  /* ---------- globe: area of operations ---------- */
   var PINS = {
-    krk: { lat: 50.06, lon: 19.94, name: 'Kraków', tag: { en: 'Base', pl: 'Baza', fr: 'Base' }, kind: 'home', sub: { en: 'Base · Krakow University of Economics · Terra Cracovianum', pl: 'Baza · Uniwersytet Ekonomiczny · Terra Cracovianum', fr: 'Base · Université d’économie · Terra Cracovianum' } },
-    par: { lat: 48.86, lon: 2.35, name: 'Paris', kind: 'loc', sub: { en: 'World Embassies map · French A1–A2', pl: 'Mapa „Ambasady świata” · francuski A1–A2', fr: 'Carte « Ambassades du monde » · français A1–A2' } },
-    cup: { lat: 37.33, lon: -122.01, name: 'Cupertino', tag: 'Apple SSC', kind: 'award', sub: { en: 'Apple · Swift Student Challenge 2026 — SafePoland', pl: 'Apple · Swift Student Challenge 2026 — SafePoland', fr: 'Apple · Swift Student Challenge 2026 — SafePoland' } }
+    krk: { lat: 50.06, lon: 19.94, name: 'Kraków', kind: 'home',
+      role: { en: 'Base of operations', pl: 'Baza operacyjna', fr: 'Base d’opérations' },
+      links: [
+        ['org', 'Krakow University of Economics', { en: 'International Relations · 2024 — 2027', pl: 'Stosunki międzynarodowe · 2024 — 2027', fr: 'Relations internationales · 2024 — 2027' }],
+        ['org', 'Terra Cracovianum', { en: 'Co-founder & President', pl: 'Współzałożyciel i prezes', fr: 'Cofondateur et président' }],
+        ['org', 'Kraków City Council', { en: 'Intern · Sep 2026', pl: 'Stażysta · wrz 2026', fr: 'Stagiaire · sept. 2026' }],
+        ['proj', { en: 'Referendum & mayoral election maps', pl: 'Mapy referendum i wyborów prezydenta', fr: 'Cartes du référendum et des municipales' }, 'Terra Cracovianum']
+      ] },
+    par: { lat: 48.86, lon: 2.35, name: 'Paris', kind: 'loc', side: 'l',
+      role: { en: 'Project location', pl: 'Miejsce projektu', fr: 'Lieu de projet' },
+      links: [
+        ['proj', { en: 'World Embassies map', pl: 'Mapa „Ambasady świata”', fr: 'Carte « Ambassades du monde »' }, 'Terra Cracovianum'],
+        ['org', { en: 'French language', pl: 'Język francuski', fr: 'Langue française' }, 'A1–A2']
+      ] },
+    cup: { lat: 37.33, lon: -122.01, name: 'Cupertino', kind: 'award',
+      role: { en: 'Award · Apple', pl: 'Nagroda · Apple', fr: 'Distinction · Apple' },
+      links: [
+        ['award', 'Swift Student Challenge 2026', { en: 'Winner', pl: 'Zwycięzca', fr: 'Lauréat' }],
+        ['proj', 'SafePoland', { en: 'Winning iOS app', pl: 'Zwycięska aplikacja iOS', fr: 'App iOS lauréate' }]
+      ] }
   };
-  var MAIN = { lon0: -135, lon1: 50, lat0: 70, lat1: 12, stretch: 1.3, dot: 0.55, grid: true,
-    pins: [['cup', 'r'], ['krk', 'b'], ['par', null]], arcs: [['krk', 'cup', 300]], box: { lon0: -6, lon1: 28, lat0: 57, lat1: 43 } };
-  var EURO = { lon0: -6, lon1: 28, lat0: 57, lat1: 43, stretch: 1.55, dot: 0.6, grid: false,
-    pins: [['par', 'l'], ['krk', 'b']], arcs: [['krk', 'par', 700]] };
-  var map = { t0: 0, raf: 0, layers: [] };
+  var ROUTES = [['krk', 'cup', 'award'], ['krk', 'par', 'loc']];
+  var map = { t0: 0, raf: 0, lon0: 6, lat0: 28, target: null, drag: null, idle: 0, sel: 'krk', layers: { home: true, loc: true, award: true, routes: true }, pts: null, onscreen: true };
+  var D2R = Math.PI / 180;
+  var KIND_COL = { home: C.org, loc: C.org, award: C.award, org: C.org, proj: C.proj };
 
-  function landLayer(cv, view, w, h, dpr) {
-    var off = document.createElement('canvas'); off.width = w * dpr; off.height = h * dpr;
-    var g = off.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var px = function (lon, lat) { return [(lon - view.lon0) / (view.lon1 - view.lon0) * w, (view.lat0 - lat) / (view.lat0 - view.lat1) * h]; };
-    if (view.grid) {
-      g.strokeStyle = 'rgba(143,153,168,.09)'; g.lineWidth = 1; g.fillStyle = '#5f6b7c'; g.font = '500 9.5px Inter, system-ui, sans-serif';
-      for (var lo = -120; lo <= 30; lo += 30) { var a = px(lo, 0)[0]; g.beginPath(); g.moveTo(a, 0); g.lineTo(a, h); g.stroke(); g.fillText(Math.abs(lo) + '°' + (lo < 0 ? 'W' : lo > 0 ? 'E' : ''), a + 3, h - 4); }
-      for (var la = 20; la <= 60; la += 20) { var b = px(0, la)[1]; g.beginPath(); g.moveTo(0, b); g.lineTo(w, b); g.stroke(); g.fillText(la + '°N', 3, b - 3); }
-    }
-    var Wd = window.WORLD, cell = w / (view.lon1 - view.lon0) * Wd.step, r = Math.max(0.6, cell * view.dot / 2);
-    var home = px(PINS.krk.lon, PINS.krk.lat), near = [];
-    g.fillStyle = '#323943'; g.beginPath();
-    Wd.rows.forEach(function (row, ri) {
-      var lat = Wd.latMax - ri * Wd.step;
-      if (lat > view.lat0 + 1 || lat < view.lat1 - 1) return;
-      for (var c = 0; c < Wd.cols; c++) {
-        if (!((parseInt(row[c >> 2], 16) >> (3 - (c & 3))) & 1)) continue;
-        var lon = -180 + Wd.step / 2 + c * Wd.step;
-        if (lon < view.lon0 - 1 || lon > view.lon1 + 1) continue;
-        var q = px(lon, lat);
-        if (Math.hypot(q[0] - home[0], q[1] - home[1]) < Math.max(14, w * 0.045)) { near.push(q); continue; }
-        g.moveTo(q[0] + r, q[1]); g.arc(q[0], q[1], r, 0, 6.2832);
-      }
-    });
-    g.fill();
-    g.fillStyle = 'rgba(76,144,240,.45)'; g.beginPath();
-    near.forEach(function (q) { g.moveTo(q[0] + r, q[1]); g.arc(q[0], q[1], r, 0, 6.2832); });
-    g.fill();
-    if (view.box) {
-      var b0 = px(view.box.lon0, view.box.lat0), b1 = px(view.box.lon1, view.box.lat1);
-      g.setLineDash([3, 3]); g.strokeStyle = 'rgba(138,187,255,.55)'; g.lineWidth = 1;
-      g.strokeRect(b0[0], b0[1], b1[0] - b0[0], b1[1] - b0[1]); g.setLineDash([]);
-    }
-    return { off: off, px: px };
-  }
-
-  function drawPinLabel(g, w, h, x, y, text, side) {
-    g.font = '600 11px Inter, system-ui, sans-serif';
-    var tw = g.measureText(text).width, bw = tw + 10, bh = 18, lx, ly, lead = 14;
-    if (side === 'l') { lx = x - lead - bw; ly = y - bh / 2; }
-    else if (side === 't') { lx = x + 8; ly = y - lead - bh; }
-    else if (side === 'b') { lx = x + 8; ly = y + lead; }
-    else { lx = x + lead; ly = y - bh / 2; }
-    lx = Math.max(4, Math.min(w - bw - 4, lx)); ly = Math.max(4, Math.min(h - bh - 4, ly));
-    var ax = Math.max(lx, Math.min(lx + bw, x)), ay = Math.max(ly, Math.min(ly + bh, y));
-    g.strokeStyle = 'rgba(197,203,211,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(ax, ay); g.stroke();
-    g.fillStyle = 'rgba(37,42,49,.96)'; g.fillRect(lx, ly, bw, bh);
-    g.strokeStyle = '#404854'; g.strokeRect(lx + 0.5, ly + 0.5, bw - 1, bh - 1);
-    g.fillStyle = '#f6f7f9'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(text, lx + 5, ly + bh / 2 + 0.5);
-    g.textBaseline = 'alphabetic';
-  }
-
-  function paintLayer(Lr, t) {
-    var g = Lr.g, w = Lr.w, h = Lr.h, v = Lr.view, px = Lr.px;
-    g.clearRect(0, 0, w, h);
-    g.drawImage(Lr.land.off, 0, 0, w, h);
-    var bez = function (a, c, b, u) { return [(1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * c[0] + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * c[1] + u * u * b[1]]; };
-    v.arcs.forEach(function (arc) {
-      var A = PINS[arc[0]], B = PINS[arc[1]], a = px(A.lon, A.lat), b = px(B.lon, B.lat);
-      var d = Math.hypot(b[0] - a[0], b[1] - a[1]), c = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - Math.max(16, d * 0.28)];
-      var k = Math.max(0, Math.min(1, (t - arc[2]) / 1100)); if (!k) return;
-      g.strokeStyle = B.kind === 'award' ? 'rgba(214,138,46,.9)' : 'rgba(76,144,240,.9)'; g.lineWidth = 1.5;
-      g.beginPath(); g.moveTo(a[0], a[1]);
-      for (var s = 1; s <= Math.round(48 * k); s++) { var p = bez(a, c, b, s / 48); g.lineTo(p[0], p[1]); }
-      g.stroke();
-      if (k >= 1 && !reduce.matches) {
-        var u = ((t - arc[2] - 1100) % 2600) / 2600, q = bez(a, c, b, u);
-        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(q[0], q[1], 2, 0, 6.2832); g.fill();
-      }
-    });
-    v.pins.forEach(function (pp) {
-      var P = PINS[pp[0]], q = px(P.lon, P.lat), col = P.kind === 'award' ? C.award : C.org;
-      if (P.kind === 'home') {
-        var ph = reduce.matches ? 0.4 : (t % 2200) / 2200;
-        g.strokeStyle = 'rgba(76,144,240,' + (1 - ph) * 0.7 + ')'; g.lineWidth = 1.5;
-        g.beginPath(); g.arc(q[0], q[1], 6 + ph * 16, 0, 6.2832); g.stroke();
-      }
-      var r = P.kind === 'home' ? 5.5 : pp[1] ? 4.5 : 3;
-      g.fillStyle = col; g.beginPath(); g.arc(q[0], q[1], r, 0, 6.2832); g.fill();
-      g.strokeStyle = '#1c2127'; g.lineWidth = 2; g.stroke();
-      if (P.kind === 'home') { g.fillStyle = '#fff'; g.beginPath(); g.arc(q[0], q[1], 1.8, 0, 6.2832); g.fill(); }
-      if (pp[1]) drawPinLabel(g, w, h, q[0], q[1], (L(P.name) + (P.tag ? ' · ' + L(P.tag) : '')).toUpperCase(), pp[1]);
-    });
-    if (Lr.hover) {
-      var hq = px(Lr.hover.lon, Lr.hover.lat);
-      g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.beginPath(); g.arc(hq[0], hq[1], 9, 0, 6.2832); g.stroke();
-    }
-  }
-
-  function setupLayer(cv, view) {
-    var box = cv.parentNode, dpr = Math.min(2, window.devicePixelRatio || 1);
-    var w = Math.max(200, box.clientWidth), h = Math.round(w * (view.lat0 - view.lat1) / (view.lon1 - view.lon0) * view.stretch);
-    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
-    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var land = landLayer(cv, view, w, h, dpr);
-    var Lr = { cv: cv, g: g, w: w, h: h, view: view, land: land, px: land.px, hover: null };
-    var tip = $('.a-tip'), read = $('[data-readout]');
-    cv.onmousemove = function (e) {
-      var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-      var lon = view.lon0 + mx / w * (view.lon1 - view.lon0), lat = view.lat0 - my / h * (view.lat0 - view.lat1);
-      if (read) read.textContent = 'LAT ' + lat.toFixed(2) + ' · LON ' + lon.toFixed(2);
-      Lr.hover = null;
-      view.pins.forEach(function (pp) { var P = PINS[pp[0]], q = Lr.px(P.lon, P.lat); if (Math.hypot(q[0] - mx, q[1] - my) < 13) Lr.hover = P; });
-      if (Lr.hover) {
-        var P = Lr.hover;
-        tip.hidden = false;
-        tip.innerHTML = '<b>' + esc(L(P.name)) + '</b><span class="mono dim">' + P.lat.toFixed(2) + '°N ' + Math.abs(P.lon).toFixed(2) + '°' + (P.lon < 0 ? 'W' : 'E') + '</span><span>' + esc(L(P.sub)) + '</span>';
-        tip.style.left = Math.min(innerWidth - 290, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
-      } else tip.hidden = true;
-      if (reduce.matches) paintLayer(Lr, 1e6);
+  function sGlobe() {
+    var eye = '<svg viewBox="0 0 20 20" aria-hidden="true"><path class="eo" d="M1.5 10S5 4 10 4s8.5 6 8.5 6-3.5 6-8.5 6-8.5-6-8.5-6z"/><circle class="eo" cx="10" cy="10" r="2.5"/><path class="ec" d="M3 3l14 14"/></svg>';
+    var layer = function (k, cls, key) {
+      return '<li><span><i class="' + cls + '"></i>' + esc(T(key)) + '</span><button type="button" class="a-eye" data-layer="' + k + '" aria-pressed="true" aria-label="' + esc(T(key)) + '">' + eye + '</button></li>';
     };
-    cv.onmouseleave = function () { tip.hidden = true; Lr.hover = null; if (read) read.textContent = 'LAT --.-- · LON --.--'; if (reduce.matches) paintLayer(Lr, 1e6); };
-    return Lr;
+    return '<article class="a-card a-cop span-12">' +
+      '<div class="a-card-head"><div><h3>' + esc(T('atlas.map')) + '</h3><p class="a-note">' + esc(T('atlas.drag')) + '</p></div><span class="a-readout mono" data-readout></span></div>' +
+      '<div class="a-cop-body">' +
+        '<div class="a-globe" data-globe><canvas data-map></canvas><div class="a-glabels" data-glabels></div>' +
+          '<div class="a-layers"><p>' + esc(T('atlas.layers')) + '</p><ul>' +
+            layer('home', 'lg-home', 'atlas.legend.home') + layer('loc', 'lg-org', 'atlas.legend.loc') +
+            layer('award', 'lg-award', 'atlas.legend.award') + layer('routes', 'lg-route', 'atlas.layer.routes') +
+          '</ul></div></div>' +
+        '<aside class="a-details" data-details aria-live="polite"></aside>' +
+      '</div></article>';
+  }
+
+  function landPoints() {
+    if (map.pts) return map.pts;
+    var Wd = window.WORLD, pts = [];
+    Wd.rows.forEach(function (row, ri) {
+      var lat = Wd.latMax - ri * Wd.step, stride = Math.max(1, Math.round(1 / Math.max(0.12, Math.cos(lat * D2R))));
+      for (var c = 0; c < Wd.cols; c += 1) {
+        if (c % stride) continue;
+        if (!((parseInt(row[c >> 2], 16) >> (3 - (c & 3))) & 1)) continue;
+        var lon = -180 + Wd.step / 2 + c * Wd.step, cl = Math.cos(lat * D2R);
+        pts.push(cl * Math.cos(lon * D2R), cl * Math.sin(lon * D2R), Math.sin(lat * D2R));
+      }
+    });
+    map.pts = new Float32Array(pts);
+    return map.pts;
+  }
+  function vec(lat, lon) { var cl = Math.cos(lat * D2R); return [cl * Math.cos(lon * D2R), cl * Math.sin(lon * D2R), Math.sin(lat * D2R)]; }
+  /* orthographic: rotate by -lon0 around z, tilt by lat0 around y; x' > 0 faces the viewer */
+  function rot(v) {
+    var cl = Math.cos(-map.lon0 * D2R), sl = Math.sin(-map.lon0 * D2R), ct = Math.cos(map.lat0 * D2R), st = Math.sin(map.lat0 * D2R);
+    var x = v[0] * cl - v[1] * sl, y = v[0] * sl + v[1] * cl, z = v[2];
+    return [x * ct + z * st, y, -x * st + z * ct];
+  }
+
+  function renderDetails() {
+    var box = $('[data-details]'); if (!box) return;
+    var P = PINS[map.sel];
+    var chip = { org: 'atlas.legend.org', proj: 'atlas.legend.proj', award: 'atlas.legend.award' };
+    box.innerHTML = '<p class="a-details-k">' + esc(T('atlas.details')) + '</p>' +
+      '<div class="a-details-h"><span class="a-dpin" style="background:' + KIND_COL[P.kind] + '"></span><div><h4>' + esc(L(P.name)) + '</h4>' +
+      '<p class="mono dim">' + P.lat.toFixed(2) + '°N · ' + Math.abs(P.lon).toFixed(2) + '°' + (P.lon < 0 ? 'W' : 'E') + '</p></div></div>' +
+      '<span class="a-pill ' + (P.kind === 'award' ? 'a-award' : 'a-beta') + '">' + esc(L(P.role)) + '</span>' +
+      '<table class="a-dtable"><tbody>' + P.links.map(function (l) {
+        return '<tr><td><i style="background:' + KIND_COL[l[0]] + '"></i></td><td><b>' + esc(L(l[1])) + '</b><span>' + esc(L(l[2])) + '</span></td><td><em>' + esc(T(chip[l[0]])) + '</em></td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<div class="a-dnav">' + Object.keys(PINS).map(function (k) {
+        return '<button type="button" data-goto="' + k + '" aria-pressed="' + (k === map.sel) + '">' + esc(L(PINS[k].name)) + '</button>';
+      }).join('') + '</div>';
+    $$('[data-goto]', box).forEach(function (b) { b.addEventListener('click', function () { selectPin(b.dataset.goto); }); });
+  }
+  function selectPin(k) {
+    map.sel = k; renderDetails();
+    var P = PINS[k];
+    map.target = { lon: P.lon, lat: Math.max(-10, Math.min(45, P.lat - 12)) };
+    map.idle = performance.now() + 6000;
+    if (reduce.matches) { map.lon0 = map.target.lon; map.lat0 = map.target.lat; map.target = null; }
   }
 
   function drawMap() {
-    var cm = $('[data-map]'), ci = $('[data-inset]'); if (!cm || !window.WORLD) return;
-    if (!map.t0) map.t0 = performance.now();          /* kept across redraws, so arcs never restart */
-    map.layers = [setupLayer(cm, MAIN)];
-    if (ci) map.layers.push(setupLayer(ci, EURO));
-    cancelAnimationFrame(map.raf);
+    var host = $('[data-globe]'), cv = $('[data-map]'); if (!host || !cv || !window.WORLD) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), W = host.clientWidth, H = Math.max(300, Math.min(560, Math.round(W * 0.72)));
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var R = Math.min(W, H) * 0.44, cx = W / 2, cy = H / 2 + 4, pts = landPoints(), labels = $('[data-glabels]');
+    var dot = Math.max(1, R / 170);
+    if (!map.t0) map.t0 = performance.now();
+    labels.innerHTML = Object.keys(PINS).map(function (k) {
+      var P = PINS[k];
+      return '<button type="button" class="a-glabel" data-pin="' + k + '"><i style="background:' + KIND_COL[P.kind] + '"></i>' + esc(L(P.name)) +
+        (P.kind === 'home' ? '<em>' + esc(T('atlas.base')) + '</em>' : P.kind === 'award' ? '<em>SSC 2026</em>' : '') + '</button>';
+    }).join('');
+    $$('[data-pin]', labels).forEach(function (b) { b.addEventListener('click', function () { selectPin(b.dataset.pin); }); });
+    renderDetails();
+
     var frame = function (now) {
-      var t = reduce.matches ? 1e6 : now - map.t0;
-      map.layers.forEach(function (Lr) { paintLayer(Lr, t); });
-      if (state.visible && !reduce.matches) map.raf = requestAnimationFrame(frame);
+      var t = now - map.t0;
+      /* camera: ease to a selected place, otherwise drift slowly west → east */
+      if (map.target) {
+        var dl = ((map.target.lon - map.lon0 + 540) % 360) - 180;
+        map.lon0 += dl * 0.08; map.lat0 += (map.target.lat - map.lat0) * 0.08;
+        if (Math.abs(dl) < 0.2 && Math.abs(map.target.lat - map.lat0) < 0.2) map.target = null;
+      } else if (!map.drag && !reduce.matches && now > map.idle) map.lon0 -= 0.05;
+      g.clearRect(0, 0, W, H);
+      /* atmosphere + disc */
+      var glow = g.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.18);
+      glow.addColorStop(0, 'rgba(76,144,240,.16)'); glow.addColorStop(1, 'rgba(76,144,240,0)');
+      g.fillStyle = glow; g.beginPath(); g.arc(cx, cy, R * 1.18, 0, 6.2832); g.fill();
+      var disc = g.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+      disc.addColorStop(0, '#181c22'); disc.addColorStop(1, '#0d0f12');
+      g.fillStyle = disc; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill();
+      g.strokeStyle = 'rgba(143,153,168,.18)'; g.lineWidth = 1; g.stroke();
+      /* graticule: equator + meridian ring */
+      g.strokeStyle = 'rgba(143,153,168,.07)';
+      for (var gl = -60; gl <= 60; gl += 30) {
+        g.beginPath(); var first = true;
+        for (var lo = -180; lo <= 180; lo += 4) {
+          var q = rot(vec(gl, lo)); if (q[0] <= 0) { first = true; continue; }
+          var X = cx + R * q[1], Y = cy - R * q[2];
+          if (first) { g.moveTo(X, Y); first = false; } else g.lineTo(X, Y);
+        }
+        g.stroke();
+      }
+      /* land dots, shaded by how directly they face us */
+      var home = rot(vec(PINS.krk.lat, PINS.krk.lon));
+      var buckets = [[], [], [], []], hot = [];
+      for (var i = 0; i < pts.length; i += 3) {
+        var p = rot([pts[i], pts[i + 1], pts[i + 2]]);
+        if (p[0] <= 0.1) continue;
+        var sx = cx + R * p[1], sy = cy - R * p[2];
+        if (map.layers.home && (p[0] - home[0]) * (p[0] - home[0]) + (p[1] - home[1]) * (p[1] - home[1]) + (p[2] - home[2]) * (p[2] - home[2]) < 0.012) { hot.push(sx, sy); continue; }
+        buckets[Math.min(3, Math.floor(p[0] * 4))].push(sx, sy);
+      }
+      var tones = ['#2a2f36', '#363c45', '#434a55', '#525b67'];
+      buckets.forEach(function (b, bi) { g.fillStyle = tones[bi]; for (var j = 0; j < b.length; j += 2) g.fillRect(b[j] - dot / 2, b[j + 1] - dot / 2, dot, dot); });
+      g.fillStyle = 'rgba(76,144,240,.75)'; for (var h2 = 0; h2 < hot.length; h2 += 2) g.fillRect(hot[h2] - dot / 2, hot[h2 + 1] - dot / 2, dot, dot);
+      /* routes: great-circle arcs lifted off the surface */
+      if (map.layers.routes) ROUTES.forEach(function (rt, ri) {
+        if (!map.layers[rt[2]]) return;
+        var A = vec(PINS[rt[0]].lat, PINS[rt[0]].lon), B = vec(PINS[rt[1]].lat, PINS[rt[1]].lon);
+        var om = Math.acos(Math.max(-1, Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]))), so = Math.sin(om) || 1;
+        var k = reduce.matches ? 1 : Math.max(0, Math.min(1, (t - 400 - ri * 500) / 1400)), N = 64, prev = null;
+        var col = rt[2] === 'award' ? '214,138,46' : '76,144,240', lead = null;
+        g.lineWidth = 1.6;
+        for (var s = 0; s <= Math.round(N * k); s++) {
+          var u = s / N, a = Math.sin((1 - u) * om) / so, b2 = Math.sin(u * om) / so, lift = 1 + 0.32 * Math.sin(Math.PI * u) * (om / Math.PI);
+          var v = rot([(a * A[0] + b2 * B[0]) * lift, (a * A[1] + b2 * B[1]) * lift, (a * A[2] + b2 * B[2]) * lift]);
+          var vis = v[0] > 0 || v[1] * v[1] + v[2] * v[2] > 1;
+          var pt = [cx + R * v[1], cy - R * v[2], vis];
+          if (prev && prev[2] && vis) { g.strokeStyle = 'rgba(' + col + ',' + (0.35 + 0.6 * u) + ')'; g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(pt[0], pt[1]); g.stroke(); }
+          prev = pt; if (vis) lead = pt;
+        }
+        if (k >= 1 && !reduce.matches) {
+          var uu = ((t / 3200) + ri * 0.4) % 1, a3 = Math.sin((1 - uu) * om) / so, b3 = Math.sin(uu * om) / so, l3 = 1 + 0.32 * Math.sin(Math.PI * uu) * (om / Math.PI);
+          var tv = rot([(a3 * A[0] + b3 * B[0]) * l3, (a3 * A[1] + b3 * B[1]) * l3, (a3 * A[2] + b3 * B[2]) * l3]);
+          if (tv[0] > 0 || tv[1] * tv[1] + tv[2] * tv[2] > 1) { g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + R * tv[1], cy - R * tv[2], 2.2, 0, 6.2832); g.fill(); }
+        }
+      });
+      /* pins + HTML labels */
+      Object.keys(PINS).forEach(function (key) {
+        var P = PINS[key], lab = labels.querySelector('[data-pin="' + key + '"]');
+        var on = map.layers[P.kind === 'home' ? 'home' : P.kind === 'award' ? 'award' : 'loc'];
+        var q = rot(vec(P.lat, P.lon)), X = cx + R * q[1], Y = cy - R * q[2], vis = on && q[0] > 0.05;
+        if (lab) {
+          lab.style.transform = P.side === 'l' ? 'translate(' + Math.round(X - 12) + 'px,' + Math.round(Y - 14) + 'px) translateX(-100%)' : 'translate(' + Math.round(X + 12) + 'px,' + Math.round(Y - 14) + 'px)';
+          lab.classList.toggle('off', !vis); lab.classList.toggle('sel', key === map.sel);
+        }
+        if (!vis) return;
+        var col = KIND_COL[P.kind];
+        if (P.kind === 'home' || key === map.sel) {
+          var ph = reduce.matches ? 0.4 : (t % 2200) / 2200;
+          g.strokeStyle = 'rgba(' + (P.kind === 'award' ? '214,138,46' : '76,144,240') + ',' + (1 - ph) * 0.8 + ')'; g.lineWidth = 1.5;
+          g.beginPath(); g.arc(X, Y, 6 + ph * 18, 0, 6.2832); g.stroke();
+        }
+        g.fillStyle = col; g.beginPath();
+        if (P.kind === 'award') { g.moveTo(X, Y - 6); g.lineTo(X + 6, Y); g.lineTo(X, Y + 6); g.lineTo(X - 6, Y); g.closePath(); }
+        else g.arc(X, Y, P.kind === 'home' ? 5.5 : 4.5, 0, 6.2832);
+        g.fill(); g.strokeStyle = '#0d0f12'; g.lineWidth = 2; g.stroke();
+      });
+      var rd = $('[data-readout]');
+      if (rd) { var ln = ((map.lon0 + 540) % 360) - 180; rd.textContent = 'CAM ' + map.lat0.toFixed(1) + '°N · ' + Math.abs(ln).toFixed(1) + '°' + (ln < 0 ? 'W' : 'E'); }
+      if (state.visible && map.onscreen && !reduce.matches) map.raf = requestAnimationFrame(frame);
     };
+    cancelAnimationFrame(map.raf);
     frame(performance.now());
+    map.frame = frame;
+
+    /* drag to rotate */
+    cv.onpointerdown = function (e) { map.drag = { x: e.clientX, y: e.clientY, lon: map.lon0, lat: map.lat0 }; map.target = null; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = function (e) {
+      if (!map.drag) return;
+      map.lon0 = map.drag.lon - (e.clientX - map.drag.x) * 0.35;
+      map.lat0 = Math.max(-20, Math.min(60, map.drag.lat + (e.clientY - map.drag.y) * 0.35));
+      if (reduce.matches) frame(performance.now());
+    };
+    cv.onpointerup = cv.onpointercancel = function () { map.drag = null; map.idle = performance.now() + 4000; };
+    /* only animate while the globe is on screen */
+    if (!map.io) {
+      map.io = new IntersectionObserver(function (es) {
+        var was = map.onscreen; map.onscreen = es[0].isIntersecting;
+        if (map.onscreen && !was && map.frame && state.visible && !reduce.matches) { cancelAnimationFrame(map.raf); map.raf = requestAnimationFrame(map.frame); }
+      });
+    }
+    map.io.disconnect(); map.io.observe(host);
+    $$('[data-layer]').forEach(function (b) {
+      b.setAttribute('aria-pressed', map.layers[b.dataset.layer]);
+      b.onclick = function () {
+        map.layers[b.dataset.layer] = !map.layers[b.dataset.layer];
+        b.setAttribute('aria-pressed', map.layers[b.dataset.layer]);
+        if (reduce.matches) frame(performance.now());
+      };
+    });
   }
 
   /* ---------- command palette ---------- */
@@ -724,6 +838,7 @@
       });
     });
     var dc = $('[data-declassify]'); if (dc) dc.addEventListener('click', function () { declassify(); });
+    var tlsub = $('[data-sub="timeline"]'); if (tlsub) tlsub.textContent = railSub('timeline');
     var cp = $('[data-copy]'); if (cp) cp.addEventListener('click', copyEmail);
     $$('[data-a-nav]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); go(a.dataset.aNav); }); });
     $('.a-brand').addEventListener('click', function (e) { e.preventDefault(); go('overview'); });
@@ -734,7 +849,13 @@
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         var s = e.target.dataset.aSec;
-        $$('[data-a-nav]').forEach(function (a) { var on = a.dataset.aNav === s; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+        state.seen = state.seen || {}; state.seen[s] = 1;
+        $$('[data-a-nav]').forEach(function (a) {
+          var on = a.dataset.aNav === s; a.classList.toggle('on', on); a.classList.toggle('seen', !!state.seen[a.dataset.aNav] && !on);
+          if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        });
+        var n = Object.keys(state.seen).length, pc = Math.round(n / SECTIONS.length * 100), pr = $('[data-prog]');
+        if (pr) { pr.textContent = pc + '%'; $('[data-progbar]').style.width = pc + '%'; $('[data-left]').textContent = n >= SECTIONS.length ? T('atlas.done') : T('atlas.minleft').replace('{n}', Math.max(1, Math.ceil((SECTIONS.length - n) * 0.5))); }
       });
     }, { rootMargin: '-40% 0px -55% 0px' });
     $$('[data-a-sec]').forEach(function (s) { navIO.observe(s); });
@@ -801,7 +922,7 @@
       clearInterval(state.clock); state.clock = setInterval(tickClock, 1000);
       if (location.hash === '#cv') later(function () { go('dossier'); }, 200);
     },
-    hide: function () { state.visible = false; map.t0 = 0; clearInterval(state.clock); cancelAnimationFrame(state.raf); cancelAnimationFrame(map.raf); closePalette(); root.innerHTML = ''; },
+    hide: function () { state.visible = false; map.t0 = 0; map.pts = map.pts; clearInterval(state.clock); cancelAnimationFrame(state.raf); cancelAnimationFrame(map.raf); closePalette(); root.innerHTML = ''; },
     onHeat: function () { if (state.visible) drawSignals(); }
   };
   if (doc.dataset.skin === 'atlas') window.Atlas.show();
