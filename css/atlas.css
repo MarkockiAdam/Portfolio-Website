@@ -84,8 +84,6 @@
 .a-card::before, .a-card::after { content: ""; position: absolute; width: 10px; height: 10px; border-color: var(--line-2); border-style: solid; pointer-events: none; }
 .a-card::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; border-top-left-radius: 8px; }
 .a-card::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; border-bottom-right-radius: 8px; }
-.a-card.in::before { animation: a-sweep .9s ease both; }
-@keyframes a-sweep { from { box-shadow: 0 0 0 0 rgba(76, 154, 255, .5); } to { box-shadow: 0 0 0 0 rgba(76, 154, 255, 0); } }
 .a-card h3 { font: 600 12px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
 .a-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
 .a-note { color: var(--ink-3); font-size: 13.5px; margin-top: 4px; }
@@ -354,8 +352,8 @@
   .a-socials li { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .atlas *, .atlas *::before, .atlas *::after { animation: none !important; transition: none !important; }
-  .a-card { opacity: 1; transform: none; }
+  .atlas *, .atlas *::before, .atlas *::after { animation: none !important; transform: none !important; }
+  .atlas .a-card { transition: opacity 150ms ease !important; }
   .g-edge { stroke-dashoffset: 0; }
 }
 
@@ -708,3 +706,96 @@
   .a-layers ul { display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .a-layers li { padding: 2px 0; gap: 4px; }
 }
+
+
+/* =========================================================
+   Motion & feel pass — rules from Emil Kowalski's skills
+   (emil-design-eng, choreograph, remove-animations,
+   animation-performance, apple-design, mobile-native)
+   ========================================================= */
+.atlas {
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --t-press: 160ms; --t-ui: 250ms; --t-big: 400ms;
+  min-height: 100svh; isolation: isolate;
+  background-image: none; background-attachment: scroll;
+  -webkit-tap-highlight-color: transparent;
+}
+/* dot grid on a fixed layer: no repaint on every scroll frame */
+.atlas::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(rgba(143, 153, 168, .13) 1px, transparent 1.2px); background-size: 22px 22px;
+}
+
+/* entrances: short, ease-out, varied stagger, once per container */
+.a-card { opacity: 0; transform: translateY(6px); transition: opacity var(--t-ui) var(--ease-out), transform var(--t-ui) var(--ease-out); transition-delay: var(--sd, 0ms); }
+.a-card.in { opacity: 1; transform: none; }
+.settled .a-card, .settled .a-card * { transition: none !important; animation: none !important; }
+.settled .g-edge { stroke-dashoffset: 0; }
+.a-card.in .g-edge { animation: g-draw var(--t-big) var(--ease-out) forwards; animation-delay: min(var(--d), 300ms); }
+.a-card.in .tl-bar, .a-card.in .a-mix-bar i { animation: tl-grow 300ms var(--ease-out) both; }
+/* decorative loops off: data shouldn't throb */
+.a-card.in .g-halo, .tl-pulse { animation: none; }
+.a-livebadge i { animation: none; box-shadow: none; position: relative; }
+.a-livebadge i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: a-ping2 2.4s var(--ease-out) infinite; }
+@keyframes a-ping2 { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+
+/* keyboard-opened palette appears instantly */
+.a-pal-box { animation: none; }
+.a-palette { backdrop-filter: none; background: rgba(3, 6, 10, .72); padding-top: 12dvh; }
+.a-pal-list { max-height: 50dvh; }
+.a-pal-in input { font-size: 16px; }   /* no iOS zoom */
+
+/* no live blur over the animating globe / rail */
+.a-glabel, .a-layers { backdrop-filter: none; background: rgba(18, 20, 24, .96); }
+.a-rail { backdrop-filter: none; background: rgba(11, 12, 14, .96); }
+
+/* progress bar: transform, not width */
+.a-dots i { width: 100%; transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform var(--t-ui) var(--ease-out); }
+
+/* press feedback on every control */
+.a-btn, .a-chipbtn, .a-seg button, .a-dnav button, .a-eye, .a-glabel, .a-search, .a-pal-it, .a-brand {
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-press) ease, color var(--t-press) ease, border-color var(--t-press) ease;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.a-btn:active, .a-chipbtn:active, .a-seg button:active, .a-dnav button:active, .a-eye:active, .a-glabel:active, .a-search:active, .a-pal-it:active { transform: scale(.97); }
+.a-glabel:active { transform: none; filter: brightness(1.2); }   /* its transform is the position */
+.a-row:active td, .a-rail a:active { background-color: rgba(255, 255, 255, .05); }
+
+/* hover only where hover exists: no sticky states after a tap */
+@media (hover: none) {
+  .a-row:hover:not(.open) { background: none; }
+  .a-rail a:hover:not(.on) { background: none; }
+  .a-btn:not(.ghost):hover { background: #f6f7f9; }
+  .a-btn.ghost:hover, .a-chipbtn:hover, .a-seg button:not([aria-pressed="true"]):hover, .a-dnav button:hover, .a-eye:hover { background-color: transparent; }
+  .a-rail a:hover kbd { opacity: 0; }
+}
+
+/* copy button: icon crossfades to a check */
+.a-copy .a-ic { position: relative; display: inline-grid; width: 15px; height: 15px; }
+.a-copy .a-ic > svg { grid-area: 1 / 1; width: 15px; height: 15px; transition: opacity 200ms var(--ease-out), filter 200ms var(--ease-out), transform 200ms var(--ease-out); }
+.a-copy .a-check { opacity: 0; filter: blur(2px); transform: scale(.6); stroke: #72ca9b; }
+.a-copy.done .a-ic > svg:first-child { opacity: 0; filter: blur(2px); transform: scale(.6); }
+.a-copy.done .a-check { opacity: 1; filter: none; transform: none; }
+
+/* expanding a row: a quick fade, no layout jump */
+.a-detail:not([hidden]) td { animation: a-fade 150ms var(--ease-out); }
+@keyframes a-fade { from { opacity: 0; } }
+
+/* scanline moves with transform (WAAPI), not top */
+.a-scanline { top: 0; }
+.a-file.scanning .a-scanline { animation: none; }
+
+/* toasts: interruptible transitions; enter from the side they live on */
+[data-skin="atlas"] .a-toast { animation: none; transition: opacity 300ms var(--ease-out, ease), transform 300ms cubic-bezier(.23, 1, .32, 1); }
+@starting-style { [data-skin="atlas"] .a-toast { opacity: 0; transform: translateY(-10px); } }
+[data-skin="atlas"] .a-toast.out { opacity: 0; transform: translateY(-10px); transition-duration: 200ms; }
+@media (max-width: 900px) {
+  @starting-style { [data-skin="atlas"] .a-toast { opacity: 0; transform: translateY(12px); } }
+  [data-skin="atlas"] .a-toast.out { transform: translateY(12px); }
+}
+
+/* safe areas + small screens */
+.a-bar { padding-top: env(safe-area-inset-top); padding-right: max(16px, env(safe-area-inset-right)); height: calc(50px + env(safe-area-inset-top)); }
+.a-socials a, .a-term-actions .mono, .a-term-body { overflow-wrap: anywhere; }
+.a-empty { color: var(--ink-3); font-size: 14px; padding: 28px 4px; }
