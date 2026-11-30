@@ -1,4 +1,4 @@
-// Builds the social share image assets/og.jpg (1200×630, rendered at 2×).
+// Builds the social share image assets/og-v2.jpg (bump the name when it changes: apps cache by URL) (1200×630, rendered at 2×).
 //   node scripts/make-og.mjs
 // 1. captures the pixel sky and the ATLAS globe from the real site,
 // 2. renders scripts/og-card.html around them.
@@ -37,7 +37,7 @@ await p.goto(site + '?skin=atlas');
 await p.addStyleTag({ content: `
   html, body, .atlas, .a-card, .a-cop, .a-globe { background: transparent !important; background-image: none !important; box-shadow: none !important; border-color: transparent !important; }
   .a-cop-body { grid-template-columns: 600px !important; } .a-details, .a-layers, .a-bar, .a-rail { display: none !important; }
-  .a-glabel { font-size: 14px !important; padding: 7px 11px !important; }` });
+  .a-glabel { font-size: 15px !important; padding: 7px 11px !important; } .a-glabel em { display: none; }` });
 await p.waitForTimeout(800);
 await p.evaluate(() => dispatchEvent(new Event('resize')));
 await p.waitForTimeout(600);
@@ -53,9 +53,20 @@ await ctx.close();
 /* 2. the card */
 ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
 p = await ctx.newPage();
-await p.goto(pathToFileURL(SCRIPTS + 'og-card.html').href, { waitUntil: 'networkidle' }).catch(() => {});
+/* real numbers from the daily GitHub data */
+const gh = JSON.parse(await readFile(ROOT + 'data/contributions.json', 'utf8'));
+const days = gh.contributions, weeks = [];
+for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7).reduce((a, d) => a + d.count, 0));
+const max = Math.max(...weeks, 1);
+const spark = weeks.map((n, i) => (i ? 'L' : 'M') + (i * 120 / (weeks.length - 1)).toFixed(1) + ' ' + (40 - n / max * 30).toFixed(1)).join('');
+const card = (await readFile(SCRIPTS + 'og-card.html', 'utf8'))
+  .replaceAll('{{SPARK}}', spark)
+  .replaceAll('{{TOTAL}}', gh.total.toLocaleString('en-US'))
+  .replaceAll('{{DELTA}}', days.slice(-7).reduce((a, d) => a + d.count, 0));
+await writeFile(SCRIPTS + 'og-card.build.html', card);
+await p.goto(pathToFileURL(SCRIPTS + 'og-card.build.html').href, { waitUntil: 'networkidle' }).catch(() => {});
 await p.waitForTimeout(800);
-await p.screenshot({ path: ROOT + 'assets/og.jpg', type: 'jpeg', quality: 90 });
+await p.screenshot({ path: ROOT + 'assets/og-v2.jpg', type: 'jpeg', quality: 90 });
 await browser.close();
-if (!process.env.KEEP) for (const f of ['og-sky.png', 'og-globe.png', 'trophy.svg']) await unlink(SCRIPTS + f);
-console.log('wrote assets/og.jpg');
+if (!process.env.KEEP) for (const f of ['og-sky.png', 'og-globe.png', 'trophy.svg', 'og-card.build.html']) await unlink(SCRIPTS + f);
+console.log('wrote assets/og-v2.jpg');
