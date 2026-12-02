@@ -70,7 +70,7 @@
     $('#projects').innerHTML = S.projects.map(function (p, i) {
       var links = p.links || [];
       var primary = links.filter(function (l) { return l.label === 'App Store'; })[0] || links[0];
-      var label = function (l) { return /^[\w-]+\.[a-z]{2,}$/i.test(l.label) ? T('work.site') : l.label; };
+      var label = function (l) { return /^[\w.-]+\.[a-z]{2,}$/i.test(l.label) ? T('work.site') : l.label; };
       var ordered = primary ? [primary].concat(links.filter(function (l) { return l !== primary; })) : [];
       var btns = ordered.map(function (l, k) {
         return '<a class="pbtn notch' + (k === 0 ? ' main' : '') + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
@@ -78,10 +78,11 @@
       }).join('');
       var icon = p.image ? '<img class="app-icon" src="' + esc(p.image) + '" alt="" width="96" height="96" loading="lazy">' : '<span class="tile notch">' + PixelIcon(p.icon) + '</span>';
       var kind = p.kind ? (p.kind[lang] || p.kind.en) : '';
-      return '<article class="project notch reveal' + (p.featured ? ' featured' : '') + '" style="--i:' + i + ';--acc:' + esc(p.accent || '#7fa6ff') + '">' +
+      return '<article class="project notch reveal' + (p.featured ? ' featured' : '') + (p.wide ? ' wide' : '') + '" style="--i:' + i + ';--acc:' + esc(p.accent || '#7fa6ff') + '">' +
         '<div class="stage"><span class="glow"></span>' + icon + (kind ? '<span class="kind px">' + esc(kind) + '</span>' : '') + '</div>' +
         '<div class="pbody">' +
           (p.badge ? '<span class="win notch">' + PixelIcon('trophy') + '<span>' + esc(T('work.winner')) + '</span></span>' : '') +
+        (p.oss ? '<span class="win oss notch">' + PixelIcon('heart') + '<span>' + esc(T('work.oss')) + '</span></span>' : '') +
           '<h3>' + esc(p.name) + '</h3>' +
           '<p>' + esc(p.desc[lang] || p.desc.en) + '</p>' +
           '<div class="pactions">' + btns + '</div>' +

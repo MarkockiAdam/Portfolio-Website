@@ -175,11 +175,11 @@
 
   /* ---------- 02 assets ---------- */
   function statusPill(s) {
-    var map = { award: ['◆', 'award'], live: ['●', 'live'], beta: ['◐', 'beta'] }, m = map[s] || map.live;
+    var map = { award: ['◆', 'award'], live: ['●', 'live'], beta: ['◐', 'beta'], oss: ['◇', 'oss'] }, m = map[s] || map.live;
     return '<span class="a-pill a-' + m[1] + '">' + m[0] + ' ' + esc(T('atlas.status.' + m[1])) + '</span>';
   }
   function sAssets() {
-    var chips = [['all', T('atlas.filter.all')], ['ios', 'iOS'], ['mac', 'macOS']].map(function (c) {
+    var chips = [['all', T('atlas.filter.all')], ['ios', 'iOS'], ['mac', T('atlas.filter.desktop')]].map(function (c) {
       return '<button type="button" class="a-chipbtn" data-filter="' + c[0] + '" aria-pressed="' + (state.filter === c[0]) + '">' + esc(c[1]) + '</button>';
     }).join('');
     var th = function (k, key) { return '<th scope="col"><button type="button" data-sort="' + k + '">' + esc(T(key)) + '<span class="a-sort"></span></button></th>'; };
@@ -191,9 +191,9 @@
   function renderAssetRows() {
     var tb = $('[data-assets]'); if (!tb) return;
     var rows = S.projects.map(function (p, i) { return { p: p, id: 'p' + i, name: p.name, type: L(p.kind), platform: p.platform || '', status: p.status || 'live' }; });
-    rows = rows.filter(function (r) { return state.filter === 'all' || (state.filter === 'ios' ? /iOS/.test(r.platform) : /mac/i.test(r.platform)); });
+    rows = rows.filter(function (r) { return state.filter === 'all' || (state.filter === 'ios' ? /iOS/.test(r.platform) : /mac|desktop/i.test(r.platform)); });
     if (state.sort.key) {
-      var order = { award: 0, live: 1, beta: 2 };
+      var order = { award: 0, live: 1, oss: 2, beta: 3 };
       rows.sort(function (a, b) {
         var x = a[state.sort.key], y = b[state.sort.key];
         if (state.sort.key === 'status') { x = order[x]; y = order[y]; }
@@ -202,7 +202,7 @@
     }
     tb.innerHTML = rows.map(function (r) {
       var open = !!state.open[r.id];
-      var links = (r.p.links || []).map(function (l) { return ext(l.url, /^[\w-]+\.[a-z]{2,}$/i.test(l.label) ? T('work.site') : l.label, 'a-link sm'); }).join('');
+      var links = (r.p.links || []).map(function (l) { return ext(l.url, /^[\w.-]+\.[a-z]{2,}$/i.test(l.label) ? T('work.site') : l.label, 'a-link sm'); }).join('');
       return '<tr class="a-row' + (open ? ' open' : '') + '" data-row="' + r.id + '" tabindex="0" aria-expanded="' + open + '">' +
         '<td><span class="a-namecell"><img src="' + esc(r.p.image) + '" alt="" width="28" height="28" loading="lazy"><b>' + esc(r.name) + '</b></span></td>' +
         '<td>' + esc(r.type) + '</td><td class="mono">' + esc(r.platform) + '</td><td>' + statusPill(r.status) + '</td><td class="a-links">' + links + '</td></tr>' +
@@ -497,7 +497,7 @@
         '<article class="a-card a-kpi a-status span-3"><span class="a-kpi-label">' + esc(T('atlas.status')) + '</span>' +
           '<b class="a-status-word">' + esc(T('atlas.statusval')) + '</b><span class="a-kpi-sub">' + esc(T('atlas.statussub')) + '</span></article>' +
         kpi(App.heat.total > 0 ? App.heat.total : 0, 'atlas.kpi.contrib', 'github.com/' + S.github, 'contrib') +
-        kpi(S.projects.length, 'atlas.kpi.apps', 'iOS ' + S.projects.filter(function (p) { return /iOS/.test(p.platform || ''); }).length + ' · macOS ' + S.projects.filter(function (p) { return !/iOS/.test(p.platform || ''); }).length, 'apps') +
+        kpi(S.projects.length, 'atlas.kpi.apps', 'iOS ' + S.projects.filter(function (p) { return /iOS/.test(p.platform || ''); }).length + ' · ' + T('atlas.filter.desktop') + ' ' + S.projects.filter(function (p) { return !/iOS/.test(p.platform || ''); }).length, 'apps') +
         kpi((S.cv && S.cv.languages || []).length, 'atlas.kpi.langs', 'PL · EN · FR') +
         '<article class="a-card a-subject span-5">' +
           '<div class="a-subj-top">' +

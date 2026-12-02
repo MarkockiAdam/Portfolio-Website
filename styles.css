@@ -622,3 +622,20 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
 }
 .picker-inner { padding-top: clamp(40px, 9vh, 96px); }
 @media (max-width: 640px) { .picker-inner { padding-top: 28px; } }
+
+/* full-width project card (e.g. Moss) — icon on the left, mirrors the featured card */
+.project.wide { grid-column: 1 / -1; flex-direction: row; }
+.wide .stage { height: auto; flex: 0 0 34%; padding-top: 0; min-height: 220px; }
+.wide .stage::after { left: auto; right: 0; top: 0; bottom: 0; width: 2px; height: auto; }
+.wide .app-icon { width: 128px; height: 128px; border-radius: 28px; box-shadow: 0 14px 30px rgba(6, 14, 50, .45); }
+.wide .pbody { padding: 30px 36px; justify-content: center; }
+.wide h3 { font-size: clamp(30px, 3.4vw, 40px); }
+.wide p { flex: 0; font-size: 17px; max-width: 46em; }
+.win.oss { background: #5fbf45; color: #0f2a0a; }
+.win.oss svg { background: #0f2a0a; }
+@media (max-width: 640px) {
+  .project.wide { flex-direction: column; }
+  .wide .stage { min-height: 0; height: 190px; flex: none; }
+  .wide .stage::after { top: auto; right: 0; left: 0; bottom: 0; width: auto; height: 2px; }
+  .wide .pbody { padding: 24px; }
+}

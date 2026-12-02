@@ -99,6 +99,23 @@ window.SITE = {
         { label: "Free beta (Mac)", url: "https://github.com/MarkockiAdam/warashi-releases/releases/latest/download/Warashi.dmg" },
         { label: "warashi.app", url: "https://warashi.app/" }
       ]
+    },
+    {
+      name: "Moss",
+      platform: "Desktop · Rust", status: "oss",          // used by the ATLAS style
+      wide: true, oss: true,                              // full-width card with an "Open source" badge
+      accent: "#6f9e5a",
+      kind: { en: "Open-source notes", pl: "Notatki open source", fr: "Notes open source" },
+      image: "assets/projects/moss.png",
+      desc: {
+        en: "Notes, classes and deadlines in one calm place: a fast, native notes app for students, built with Rust. Your notes stay real files on your computer. Free and open source.",
+        pl: "Notatki, zajęcia i terminy w jednym spokojnym miejscu: szybka, natywna aplikacja do notatek dla studentów, napisana w Rust. Notatki to zwykłe pliki na Twoim komputerze. Darmowa i open source.",
+        fr: "Notes, cours et échéances au même endroit, au calme : une app de notes native et rapide pour les étudiants, écrite en Rust. Vos notes restent de vrais fichiers sur votre ordinateur. Gratuite et open source."
+      },
+      links: [
+        { label: "markockidev.github.io", url: "https://markockidev.github.io/Moss-Website/" },
+        { label: "GitHub", url: "https://github.com/MarkockiAdam/Moss" }
+      ]
     }
   ],
 
@@ -260,6 +277,8 @@ window.SITE = {
   /* Interface text in each language. */
   i18n: {
     en: {
+      "atlas.filter.desktop": "Desktop",
+      "work.oss": "Open source", "atlas.status.oss": "Open source",
       "atlas.copyfail": "Couldn’t copy — here’s the address",
       "atlas.pl.records.one": "{n} record",
       "atlas.pl.records.few": "{n} records",
@@ -282,7 +301,7 @@ window.SITE = {
       "atlas.mix.sub": "Everything built and published so far, by platform.",
       "atlas.mix.unit": "products live across iOS, macOS and the web",
       "atlas.mix.ios": "iOS apps",
-      "atlas.mix.mac": "macOS apps",
+      "atlas.mix.mac": "Desktop apps",
       "atlas.mix.web": "Web tools",
       "atlas.layers": "Layers",
       "atlas.layer.routes": "Routes",
@@ -415,6 +434,8 @@ window.SITE = {
       "toast.explorer": "Explorer — you reached the end"
     },
     pl: {
+      "atlas.filter.desktop": "Desktop",
+      "work.oss": "Open source", "atlas.status.oss": "Open source",
       "atlas.copyfail": "Nie udało się skopiować — oto adres",
       "atlas.pl.records.one": "{n} rekord",
       "atlas.pl.records.few": "{n} rekordy",
@@ -437,7 +458,7 @@ window.SITE = {
       "atlas.mix.sub": "Wszystko, co zbudowane i opublikowane, według platformy.",
       "atlas.mix.unit": "produktów na iOS, macOS i w sieci",
       "atlas.mix.ios": "Aplikacje iOS",
-      "atlas.mix.mac": "Aplikacje macOS",
+      "atlas.mix.mac": "Aplikacje desktopowe",
       "atlas.mix.web": "Narzędzia webowe",
       "atlas.layers": "Warstwy",
       "atlas.layer.routes": "Trasy",
@@ -570,6 +591,8 @@ window.SITE = {
       "toast.explorer": "Odkrywca — dotarłeś do końca"
     },
     fr: {
+      "atlas.filter.desktop": "Bureau",
+      "work.oss": "Open source", "atlas.status.oss": "Open source",
       "atlas.copyfail": "Copie impossible — voici l’adresse",
       "atlas.pl.records.one": "{n} fiche",
       "atlas.pl.records.few": "{n} fiches",
@@ -592,7 +615,7 @@ window.SITE = {
       "atlas.mix.sub": "Tout ce qui a été construit et publié, par plateforme.",
       "atlas.mix.unit": "produits en ligne sur iOS, macOS et le web",
       "atlas.mix.ios": "Apps iOS",
-      "atlas.mix.mac": "Apps macOS",
+      "atlas.mix.mac": "Apps de bureau",
       "atlas.mix.web": "Outils web",
       "atlas.layers": "Calques",
       "atlas.layer.routes": "Itinéraires",

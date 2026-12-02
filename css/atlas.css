@@ -352,7 +352,8 @@
   .a-socials li { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .atlas *, .atlas *::before, .atlas *::after { animation: none !important; transform: none !important; }
+  .atlas *, .atlas *::before, .atlas *::after { animation: none !important; }
+  .atlas *:not(.a-glabel):not(.a-dots i) { transform: none !important; }
   .atlas .a-card { transition: opacity 150ms ease !important; }
   .g-edge { stroke-dashoffset: 0; }
 }
@@ -799,3 +800,7 @@
 .a-bar { padding-top: env(safe-area-inset-top); padding-right: max(16px, env(safe-area-inset-right)); height: calc(50px + env(safe-area-inset-top)); }
 .a-socials a, .a-term-actions .mono, .a-term-body { overflow-wrap: anywhere; }
 .a-empty { color: var(--ink-3); font-size: 14px; padding: 28px 4px; }
+
+.a-pill.a-oss { color: var(--green); background: transparent; box-shadow: inset 0 0 0 1px rgba(114, 202, 155, .55); }
+/* globe labels are positioned by transform every frame: never transition it */
+.atlas .a-glabel { transition: opacity 200ms ease, border-color 160ms ease, background-color 160ms ease; }
