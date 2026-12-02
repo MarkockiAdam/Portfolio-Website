@@ -84,11 +84,16 @@
       '<div class="a-palette" hidden><div class="a-pal-box" role="dialog" aria-modal="true" aria-label="' + esc(T('atlas.search')) + '">' +
         '<div class="a-pal-in">' + ico('search') + '<input type="text" autocomplete="off" spellcheck="false" placeholder="' + esc(T('atlas.search')) + '…" aria-label="' + esc(T('atlas.search')) + '"><kbd>Esc</kbd></div>' +
         '<div class="a-pal-list" role="listbox"></div><p class="a-pal-hint">' + esc(T('atlas.pal.hint')) + '</p></div></div>' +
-      '<div class="a-tip" role="tooltip" hidden></div>';
+      '';
   }
   function railSub(id) {
     var n = { assets: S.projects.length, ops: S.collab ? S.collab.items.length : 0, timeline: timelineItems ? timelineItems().length : 0, signals: App.heat.total > 0 ? fmtNum(App.heat.total) : '—' }[id];
     return T('atlas.sub.' + id).replace('{n}', n == null ? '' : n).replace('{state}', T(state.declassified ? 'atlas.declassified' : 'atlas.restricted'));
+  }
+  function plural(key, n) {
+    var form = new Intl.PluralRules(lang()).select(n);
+    var t = T(key + '.' + form) || T(key + '.other');
+    return t.replace('{n}', fmtNum(n));
   }
   var head = function (id, idx, key, meta) {
     return '<header class="a-head"><span class="a-idx">' + esc(T('atlas.section')).toUpperCase() + ' · ' + idx + ' / 0' + SECTIONS.length + '</span><h2>' + esc(T(key)) + '</h2>' + (meta ? '<span class="a-meta">' + meta + '</span>' : '') + '</header>';
@@ -105,11 +110,11 @@
     add('parl', 'Student Parliament', 'org', 150, 345, { go: 'dossier' });
     add('apple', 'Swift Student Challenge', 'award', 700, 95, { go: 'timeline' });
     var spots = [[790, 185], [880, 290], [800, 400], [650, 450], [950, 375]];
-    S.projects.forEach(function (p, i) { var s = spots[i] || [700, 300 + i * 30]; add('p' + i, p.name, 'proj', s[0], s[1], { go: 'assets', row: 'p' + i }); edges.push(['adam', 'p' + i]); });
+    S.projects.forEach(function (p, i) { var s = spots[i] || [500 + Math.cos(i * 0.9) * 330, 270 + Math.sin(i * 0.9) * 200]; add('p' + i, p.name, 'proj', s[0], s[1], { go: 'assets', row: 'p' + i }); edges.push(['adam', 'p' + i]); });
     var tools = S.collab ? S.collab.items : [];
     var tspots = [[95, 250], [80, 150], [150, 62], [300, 32], [450, 52], [540, 135]];   /* fanned so labels never collide */
     tools.forEach(function (t, i) {
-      var sp = tspots[i] || [100 + i * 60, 40];
+      var sp = tspots[i] || [310 + Math.cos(3.4 + i * 0.5) * 230, 165 + Math.sin(3.4 + i * 0.5) * 130];
       add('t' + i, L(t.name), 'tool', sp[0], sp[1], { url: t.links[0].url });
       edges.push(['terra', 't' + i]);
     });
@@ -170,15 +175,15 @@
 
   /* ---------- 02 assets ---------- */
   function statusPill(s) {
-    var map = { award: ['◆', 'award'], live: ['●', 'live'], beta: ['◐', 'beta'] }, m = map[s] || map.live;
+    var map = { award: ['◆', 'award'], live: ['●', 'live'], beta: ['◐', 'beta'], oss: ['◇', 'oss'] }, m = map[s] || map.live;
     return '<span class="a-pill a-' + m[1] + '">' + m[0] + ' ' + esc(T('atlas.status.' + m[1])) + '</span>';
   }
   function sAssets() {
-    var chips = [['all', T('atlas.filter.all')], ['ios', 'iOS'], ['mac', 'macOS']].map(function (c) {
+    var chips = [['all', T('atlas.filter.all')], ['ios', 'iOS'], ['mac', T('atlas.filter.desktop')]].map(function (c) {
       return '<button type="button" class="a-chipbtn" data-filter="' + c[0] + '" aria-pressed="' + (state.filter === c[0]) + '">' + esc(c[1]) + '</button>';
     }).join('');
     var th = function (k, key) { return '<th scope="col"><button type="button" data-sort="' + k + '">' + esc(T(key)) + '<span class="a-sort"></span></button></th>'; };
-    return '<section class="a-sec" id="a-assets" data-a-sec="assets">' + head('assets', '02', 'atlas.assets', S.projects.length + ' RECORDS') +
+    return '<section class="a-sec" id="a-assets" data-a-sec="assets">' + head('assets', '02', 'atlas.assets', esc(plural('atlas.pl.records', S.projects.length))) +
       '<article class="a-card a-tablecard"><div class="a-toolbar">' + chips + '</div>' +
       '<div class="a-scroll"><table class="a-table"><thead><tr>' + th('name', 'atlas.col.name') + th('type', 'atlas.col.type') + th('platform', 'atlas.col.platform') + th('status', 'atlas.col.status') +
       '<th scope="col">' + esc(T('atlas.col.links')) + '</th></tr></thead><tbody data-assets></tbody></table></div></article></section>';
@@ -186,9 +191,9 @@
   function renderAssetRows() {
     var tb = $('[data-assets]'); if (!tb) return;
     var rows = S.projects.map(function (p, i) { return { p: p, id: 'p' + i, name: p.name, type: L(p.kind), platform: p.platform || '', status: p.status || 'live' }; });
-    rows = rows.filter(function (r) { return state.filter === 'all' || (state.filter === 'ios' ? /iOS/.test(r.platform) : /mac/i.test(r.platform)); });
+    rows = rows.filter(function (r) { return state.filter === 'all' || (state.filter === 'ios' ? /iOS/.test(r.platform) : /mac|desktop/i.test(r.platform)); });
     if (state.sort.key) {
-      var order = { award: 0, live: 1, beta: 2 };
+      var order = { award: 0, live: 1, oss: 2, beta: 3 };
       rows.sort(function (a, b) {
         var x = a[state.sort.key], y = b[state.sort.key];
         if (state.sort.key === 'status') { x = order[x]; y = order[y]; }
@@ -197,14 +202,19 @@
     }
     tb.innerHTML = rows.map(function (r) {
       var open = !!state.open[r.id];
-      var links = (r.p.links || []).map(function (l) { return ext(l.url, /^[\w-]+\.[a-z]{2,}$/i.test(l.label) ? T('work.site') : l.label, 'a-link sm'); }).join('');
+      var links = (r.p.links || []).map(function (l) { return ext(l.url, /^[\w.-]+\.[a-z]{2,}$/i.test(l.label) ? T('work.site') : l.label, 'a-link sm'); }).join('');
       return '<tr class="a-row' + (open ? ' open' : '') + '" data-row="' + r.id + '" tabindex="0" aria-expanded="' + open + '">' +
         '<td><span class="a-namecell"><img src="' + esc(r.p.image) + '" alt="" width="28" height="28" loading="lazy"><b>' + esc(r.name) + '</b></span></td>' +
         '<td>' + esc(r.type) + '</td><td class="mono">' + esc(r.platform) + '</td><td>' + statusPill(r.status) + '</td><td class="a-links">' + links + '</td></tr>' +
         '<tr class="a-detail"' + (open ? '' : ' hidden') + '><td colspan="5">' + esc(L(r.p.desc)) + (r.p.badge ? ' <span class="amber">◆ ' + esc(T('toast.ssc')) + '</span>' : '') + '</td></tr>';
     }).join('');
     $$('.a-row', tb).forEach(function (tr) {
-      var toggle = function (e) { if (e.target.closest('a')) return; state.open[tr.dataset.row] = !state.open[tr.dataset.row]; renderAssetRows(); };
+      var toggle = function (e) {
+        if (e.target.closest('a')) return;
+        var open = !state.open[tr.dataset.row]; state.open[tr.dataset.row] = open;
+        tr.classList.toggle('open', open); tr.setAttribute('aria-expanded', open);
+        var det = tr.nextElementSibling; if (det) det.hidden = !open;
+      };
       tr.addEventListener('click', toggle);
       tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(e); } });
     });
@@ -222,7 +232,7 @@
       return '<tr><td><span class="a-namecell"><span class="a-tico">' + (ICON[t.icon] ? ico(t.icon) : ico('ops')) + '</span><b>' + esc(L(t.name)) + '</b></span><span class="a-rowdesc">' + esc(L(t.desc)) + '</span></td>' +
         '<td>' + esc(L(t.kind)) + '</td><td class="a-links">' + t.links.map(function (l) { return ext(l.url, L(l.label), 'a-link sm'); }).join('') + '</td></tr>';
     }).join('');
-    return '<section class="a-sec" id="a-ops" data-a-sec="ops">' + head('ops', '03', 'atlas.ops', Cb.items.length + ' TOOLS · LIVE') +
+    return '<section class="a-sec" id="a-ops" data-a-sec="ops">' + head('ops', '03', 'atlas.ops', esc(plural('atlas.pl.tools', Cb.items.length)) + ' · LIVE') +
       '<article class="a-card a-tablecard"><div class="a-opshead"><img class="a-crest" src="' + esc(Cb.logo) + '" alt="" width="48" height="48"><p>' + esc(T('collab.text')) + '</p>' + ext(Cb.url, T('collab.all'), 'a-btn ghost') + '</div>' +
       '<div class="a-scroll"><table class="a-table a-ops"><thead><tr><th scope="col">' + esc(T('atlas.col.name')) + '</th><th scope="col">' + esc(T('atlas.col.type')) + '</th><th scope="col">' + esc(T('atlas.col.links')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></article></section>';
   }
@@ -239,7 +249,11 @@
   function drawSignals() {
     var days = App.heat.days;
     var wk = $('[data-weekly]'), st = $('[data-stats]'), hm = $('[data-heat]');
-    if (!wk || !days || !days.length) return;
+    if (!wk) return;
+    if (!days || !days.length) {
+      if (App.heat.total === -1) { wk.innerHTML = '<p class="a-empty">' + esc(T('code.error')) + '</p>'; if (st) st.innerHTML = ''; }
+      return;
+    }
     var weeks = [];
     for (var i = 0; i < days.length; i += 7) {
       var chunk = days.slice(i, i + 7);
@@ -264,13 +278,13 @@
     var svg = $('svg', wk), cross = $('.c-cross', svg), dot = $('.c-dot', svg), read = $('[data-weekread]');
     var idle = T('atlas.total') + ' · ' + fmtNum(App.heat.total > 0 ? App.heat.total : weeks.reduce(function (a, w) { return a + w.n; }, 0));
     read.textContent = idle;
-    $('.c-hit', svg).addEventListener('mousemove', function (e) {
+    $('.c-hit', svg).addEventListener('pointermove', function (e) {
       var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
       var i = Math.max(0, Math.min(weeks.length - 1, Math.round((px - P.l) / ((W - P.l - P.r) / Math.max(1, weeks.length - 1)))));
       cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(weeks[i].n));
       read.textContent = T('atlas.week') + ' ' + fmtDate(weeks[i].date) + ' · ' + fmtNum(weeks[i].n);
     });
-    $('.c-hit', svg).addEventListener('mouseleave', function () { cross.setAttribute('x1', -10); cross.setAttribute('x2', -10); dot.setAttribute('cx', -10); read.textContent = idle; });
+    $('.c-hit', svg).addEventListener('pointerleave', function () { cross.setAttribute('x1', -10); cross.setAttribute('x2', -10); dot.setAttribute('cx', -10); read.textContent = idle; });
     /* stats */
     var last7 = days.slice(-7).reduce(function (a, d) { return a + d.count; }, 0), streak = 0, run = 0, best = days[0];
     days.forEach(function (d) { run = d.count > 0 ? run + 1 : 0; streak = Math.max(streak, run); if (d.count > best.count) best = d; });
@@ -351,14 +365,16 @@
     return items.sort(function (a, b) { return order[a.lane] - order[b.lane] || b.span.start - a.span.start; });
   }
   function sTimeline() {
-    return '<section class="a-sec" id="a-timeline" data-a-sec="timeline">' + head('timeline', '05', 'atlas.timeline', '2015 — 2027') +
+    return '<section class="a-sec" id="a-timeline" data-a-sec="timeline">' + head('timeline', '05', 'atlas.timeline', (function () { var ys = timelineItems().map(function (it) { return it.span.start.getFullYear(); }).filter(function (y) { return y > 1900; }); return ys.length ? Math.min.apply(null, ys) + ' — ' + (new Date().getFullYear() + 1) : ''; })()) +
       '<article class="a-card"><div class="a-card-head"><span class="a-readout mono" data-tlread></span>' +
       '<ul class="a-legend"><li><i class="lg-award"></i>' + esc(T('atlas.lane.award')) + '</li><li><i class="lg-proj"></i>' + esc(T('atlas.lane.work')) + '</li><li><i class="lg-org"></i>' + esc(T('atlas.lane.edu')) + '</li></ul></div>' +
       '<div class="a-tlwrap"><ul class="a-tl-labels" data-tllabels></ul><div class="a-scroll" data-tlscroll><svg class="a-tl" data-tl></svg></div></div></article></section>';
   }
   function drawTimeline() {
     var svg = $('[data-tl]'), sc = $('[data-tlscroll]'), lab = $('[data-tllabels]'); if (!svg || !sc) return;
-    var items = timelineItems(), Y0 = 2015, Y1 = 2028, R = 30, top = 30, pad = 10;
+    var items = timelineItems().filter(function (it) { return !isNaN(it.span.start) && !isNaN(it.span.end); }), R = 30, top = 30, pad = 10;
+    var Y0 = Math.min.apply(null, items.map(function (it) { return it.span.start.getFullYear(); }).concat([new Date().getFullYear()]));
+    var Y1 = Math.max.apply(null, items.map(function (it) { return it.span.end.getFullYear(); }).concat([new Date().getFullYear()])) + 1;
     var W = Math.max(sc.clientWidth || 700, 640), H = top + items.length * R + 10, now = new Date();
     var x = function (d) { return pad + (d.getFullYear() + d.getMonth() / 12 + d.getDate() / 365 - Y0) / (Y1 - Y0) * (W - pad * 2 - 6); };
     var col = { award: C.award, work: C.proj, edu: C.org };
@@ -388,7 +404,7 @@
     lab.innerHTML = items.map(function (it, i) {
       return '<li data-i="' + i + '" title="' + esc(it.label) + '"><i style="background:' + col[it.lane] + '"></i><span>' + esc(it.label) + '</span></li>';
     }).join('');
-    var read = $('[data-tlread]'), idle = items.length + ' EVENTS';
+    var read = $('[data-tlread]'), idle = plural('atlas.pl.events', items.length);
     read.textContent = idle;
     var fmtM = function (d) { return d.toLocaleDateString(lang(), { month: 'short', year: 'numeric' }); };
     var hl = function (i) {
@@ -400,7 +416,7 @@
     };
     $$('.tl-row', svg).concat($$('li', lab)).forEach(function (r) {
       var i = +r.dataset.i;
-      r.addEventListener('mouseenter', function () { hl(i); }); r.addEventListener('focus', function () { hl(i); });
+      r.addEventListener('pointerenter', function () { hl(i); }); r.addEventListener('pointerdown', function () { hl(i); }); r.addEventListener('focus', function () { hl(i); });
       r.addEventListener('mouseleave', function () { hl(-1); });
     });
     pinRight(sc);
@@ -451,6 +467,8 @@
     };
     if (instant || reduce.matches) { file.classList.add('open', 'nomotion'); done(); return; }
     file.classList.add('scanning');
+    var sl = $('.a-scanline', file);
+    if (sl && sl.animate) sl.animate([{ transform: 'translateY(-70px)', opacity: 1 }, { transform: 'translateY(' + h + 'px)', opacity: 1, offset: .95 }, { transform: 'translateY(' + h + 'px)', opacity: 0 }], { duration: 1250, easing: 'linear' });
     requestAnimationFrame(function () { file.classList.add('open'); });
     App.blip([330, 440, 660]);
     later(function () { done(); file.classList.remove('scanning'); }, 1300);
@@ -466,7 +484,7 @@
         '<div class="a-term-body mono"><p><span class="pr">$</span> establish-contact --with adam --lang ' + lang() + '</p>' +
         '<p class="ok">→ ' + esc(T('contact.title')) + '</p><p class="dim">→ ' + esc(T('contact.text')) + '</p>' +
         '<p><span class="pr">$</span> <span class="a-caret"></span></p></div>' +
-        (email ? '<div class="a-term-actions"><a class="a-btn" href="mailto:' + esc(email) + '">' + esc(T('contact.email')) + '</a><button type="button" class="a-btn ghost" data-copy>' + ico('copy') + esc(T('atlas.copy')) + '</button><span class="mono dim">' + esc(email) + '</span></div>' : '') +
+        (email ? '<div class="a-term-actions"><a class="a-btn" href="mailto:' + esc(email) + '">' + esc(T('contact.email')) + '</a><button type="button" class="a-btn ghost a-copy" data-copy><span class="a-ic">' + ico('copy') + '<svg class="ai a-check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>' + esc(T('atlas.copy')) + '</button><span class="mono dim">' + esc(email) + '</span></div>' : '') +
       '</article><article class="a-card span-5"><h3>Channels</h3><ul class="a-socials">' + socials + '</ul></article></div></section>';
   }
 
@@ -479,7 +497,7 @@
         '<article class="a-card a-kpi a-status span-3"><span class="a-kpi-label">' + esc(T('atlas.status')) + '</span>' +
           '<b class="a-status-word">' + esc(T('atlas.statusval')) + '</b><span class="a-kpi-sub">' + esc(T('atlas.statussub')) + '</span></article>' +
         kpi(App.heat.total > 0 ? App.heat.total : 0, 'atlas.kpi.contrib', 'github.com/' + S.github, 'contrib') +
-        kpi(S.projects.length, 'atlas.kpi.apps', 'iOS ' + S.projects.filter(function (p) { return /iOS/.test(p.platform || ''); }).length + ' · macOS ' + S.projects.filter(function (p) { return !/iOS/.test(p.platform || ''); }).length, 'apps') +
+        kpi(S.projects.length, 'atlas.kpi.apps', 'iOS ' + S.projects.filter(function (p) { return /iOS/.test(p.platform || ''); }).length + ' · ' + T('atlas.filter.desktop') + ' ' + S.projects.filter(function (p) { return !/iOS/.test(p.platform || ''); }).length, 'apps') +
         kpi((S.cv && S.cv.languages || []).length, 'atlas.kpi.langs', 'PL · EN · FR') +
         '<article class="a-card a-subject span-5">' +
           '<div class="a-subj-top">' +
@@ -509,9 +527,9 @@
   /* shipped-work breakdown: one big number, a segmented bar, and the split */
   function sMix() {
     var ios = S.projects.filter(function (p) { return /iOS/.test(p.platform || ''); }).length;
-    var mac = S.projects.length - ios, web = S.collab ? S.collab.items.length : 0, total = ios + mac + web || 1;
+    var mac = S.projects.length - ios, web = S.collab ? S.collab.items.length : 0, total = ios + mac + web;
     var parts = [['ios', ios, 'atlas.mix.ios', C.org], ['mac', mac, 'atlas.mix.mac', C.proj], ['web', web, 'atlas.mix.web', C.award]];
-    var pct = function (n) { return Math.round(n / total * 100); };
+    var pct = function (n) { return total ? Math.round(n / total * 100) : 0; };
     return '<article class="a-card a-mix span-7">' +
       '<div class="a-card-head"><div><h3>' + esc(T('atlas.shipped')) + '</h3><p class="a-note">' + esc(T('atlas.mix.sub')) + '</p></div></div>' +
       '<div class="a-mix-hero"><b class="mono" data-count="' + total + '">0</b><span>' + esc(T('atlas.mix.unit')) + '</span></div>' +
@@ -629,17 +647,35 @@
     }).join('');
     $$('[data-pin]', labels).forEach(function (b) { b.addEventListener('click', function () { selectPin(b.dataset.pin); }); });
     renderDetails();
+    var labNodes = {}; Object.keys(PINS).forEach(function (k) { labNodes[k] = labels.querySelector('[data-pin="' + k + '"]'); });
+    var readout = $('[data-readout]'); map.bg = null; map.last = 0;
 
     var frame = function (now) {
-      var t = now - map.t0;
+      var t = now - map.t0, dt = Math.min(3, (now - (map.last || now)) / 16.7 || 1); map.last = now;
       /* camera: ease to a selected place, otherwise drift slowly west → east */
       if (map.target) {
         var dl = ((map.target.lon - map.lon0 + 540) % 360) - 180;
-        map.lon0 += dl * 0.08; map.lat0 += (map.target.lat - map.lat0) * 0.08;
+        var k8 = 1 - Math.pow(0.92, dt);
+        map.lon0 += dl * k8; map.lat0 += (map.target.lat - map.lat0) * k8;
         if (Math.abs(dl) < 0.2 && Math.abs(map.target.lat - map.lat0) < 0.2) map.target = null;
-      } else if (!map.drag && !reduce.matches && now > map.idle) map.lon0 -= 0.05;
+      } else if (!map.drag && Math.abs(map.vx || 0) > 0.01) { map.lon0 -= map.vx * dt; map.lat0 = Math.max(-20, Math.min(60, map.lat0 + (map.vy || 0) * dt)); map.vx *= Math.pow(0.95, dt); map.vy *= Math.pow(0.95, dt); }
+      else if (!map.drag && !reduce.matches && now > map.idle) map.lon0 -= 0.05 * dt;
       g.clearRect(0, 0, W, H);
       /* atmosphere + disc */
+      if (!map.bg || map.bg.w !== W || map.bg.h !== H) {
+        var off = document.createElement('canvas'); off.width = W * dpr; off.height = H * dpr;
+        var o = off.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var glow = o.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.18);
+        glow.addColorStop(0, 'rgba(76,144,240,.16)'); glow.addColorStop(1, 'rgba(76,144,240,0)');
+        o.fillStyle = glow; o.beginPath(); o.arc(cx, cy, R * 1.18, 0, 6.2832); o.fill();
+        var disc = o.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+        disc.addColorStop(0, '#181c22'); disc.addColorStop(1, '#0d0f12');
+        o.fillStyle = disc; o.beginPath(); o.arc(cx, cy, R, 0, 6.2832); o.fill();
+        o.strokeStyle = 'rgba(143,153,168,.18)'; o.lineWidth = 1; o.stroke();
+        map.bg = { c: off, w: W, h: H };
+      }
+      g.drawImage(map.bg.c, 0, 0, W, H);
+      if (false) {
       var glow = g.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.18);
       glow.addColorStop(0, 'rgba(76,144,240,.16)'); glow.addColorStop(1, 'rgba(76,144,240,0)');
       g.fillStyle = glow; g.beginPath(); g.arc(cx, cy, R * 1.18, 0, 6.2832); g.fill();
@@ -647,6 +683,7 @@
       disc.addColorStop(0, '#181c22'); disc.addColorStop(1, '#0d0f12');
       g.fillStyle = disc; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill();
       g.strokeStyle = 'rgba(143,153,168,.18)'; g.lineWidth = 1; g.stroke();
+      }
       /* graticule: equator + meridian ring */
       g.strokeStyle = 'rgba(143,153,168,.07)';
       for (var gl = -60; gl <= 60; gl += 30) {
@@ -695,7 +732,7 @@
       });
       /* pins + HTML labels */
       Object.keys(PINS).forEach(function (key) {
-        var P = PINS[key], lab = labels.querySelector('[data-pin="' + key + '"]');
+        var P = PINS[key], lab = labNodes[key];
         var on = map.layers[P.kind === 'home' ? 'home' : P.kind === 'award' ? 'award' : 'loc'];
         var q = rot(vec(P.lat, P.lon)), X = cx + R * q[1], Y = cy - R * q[2], vis = on && q[0] > 0.05;
         if (lab) {
@@ -714,8 +751,8 @@
         else g.arc(X, Y, P.kind === 'home' ? 5.5 : 4.5, 0, 6.2832);
         g.fill(); g.strokeStyle = '#0d0f12'; g.lineWidth = 2; g.stroke();
       });
-      var rd = $('[data-readout]');
-      if (rd) { var ln = ((map.lon0 + 540) % 360) - 180; rd.textContent = 'CAM ' + map.lat0.toFixed(1) + '°N · ' + Math.abs(ln).toFixed(1) + '°' + (ln < 0 ? 'W' : 'E'); }
+      var rd = readout;
+      if (rd) { var ln = ((map.lon0 + 540) % 360) - 180; var txt = 'CAM ' + map.lat0.toFixed(1) + '°N · ' + Math.abs(ln).toFixed(1) + '°' + (ln < 0 ? 'W' : 'E'); if (txt !== map.rdTxt) { rd.textContent = txt; map.rdTxt = txt; } }
       if (state.visible && map.onscreen && !reduce.matches) map.raf = requestAnimationFrame(frame);
     };
     cancelAnimationFrame(map.raf);
@@ -723,14 +760,26 @@
     map.frame = frame;
 
     /* drag to rotate */
-    cv.onpointerdown = function (e) { map.drag = { x: e.clientX, y: e.clientY, lon: map.lon0, lat: map.lat0 }; map.target = null; cv.setPointerCapture(e.pointerId); };
+    cv.onpointerdown = function (e) {
+      if (map.drag) return;                       /* ignore a second finger */
+      map.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon: map.lon0, lat: map.lat0, px: e.clientX, py: e.clientY, pt: performance.now() };
+      map.target = null; map.vx = map.vy = 0; cv.setPointerCapture(e.pointerId);
+    };
     cv.onpointermove = function (e) {
-      if (!map.drag) return;
+      if (!map.drag || e.pointerId !== map.drag.id) return;
+      var nt = performance.now(), fdt = Math.max(1, (nt - map.drag.pt) / 16.7);
+      map.vx = (e.clientX - map.drag.px) * 0.35 / fdt; map.vy = (e.clientY - map.drag.py) * 0.35 / fdt;
+      map.drag.px = e.clientX; map.drag.py = e.clientY; map.drag.pt = nt;
       map.lon0 = map.drag.lon - (e.clientX - map.drag.x) * 0.35;
       map.lat0 = Math.max(-20, Math.min(60, map.drag.lat + (e.clientY - map.drag.y) * 0.35));
       if (reduce.matches) frame(performance.now());
     };
-    cv.onpointerup = cv.onpointercancel = function () { map.drag = null; map.idle = performance.now() + 4000; };
+    cv.onpointerup = cv.onpointercancel = function (e) {
+      if (!map.drag || e.pointerId !== map.drag.id) return;
+      if (performance.now() - map.drag.pt > 80) map.vx = map.vy = 0;   /* held still before release: no fling */
+      map.drag = null; map.idle = performance.now() + 4000;
+      if (reduce.matches) map.vx = map.vy = 0;
+    };
     /* only animate while the globe is on screen */
     if (!map.io) {
       map.io = new IntersectionObserver(function (es) {
@@ -751,11 +800,11 @@
 
   /* ---------- command palette ---------- */
   function paletteItems() {
-    var items = SECTIONS.map(function (s, i) { return { g: 'atlas.pal.sections', label: T(s[1]), hint: String(i + 1), run: function () { go(s[0]); } }; });
-    S.projects.forEach(function (p, i) { items.push({ g: 'atlas.pal.items', label: p.name, hint: L(p.kind), run: function () { state.open['p' + i] = true; renderAssetRows(); go('assets', '[data-row="p' + i + '"]'); } }); });
+    var items = SECTIONS.map(function (s, i) { return { g: 'atlas.pal.sections', label: T(s[1]), hint: String(i + 1), run: function () { go(s[0], null, true); } }; });
+    S.projects.forEach(function (p, i) { items.push({ g: 'atlas.pal.items', label: p.name, hint: L(p.kind), run: function () { state.open['p' + i] = true; renderAssetRows(); go('assets', '[data-row="p' + i + '"]', true); } }); });
     (S.collab ? S.collab.items : []).forEach(function (t) { items.push({ g: 'atlas.pal.items', label: L(t.name), hint: L(t.kind) + ' ↗', run: function () { window.open(t.links[0].url, '_blank', 'noopener'); } }); });
     if (S.email) items.push({ g: 'atlas.pal.actions', label: T('atlas.copy'), hint: S.email, run: copyEmail });
-    items.push({ g: 'atlas.pal.actions', label: T('atlas.declassify'), hint: 'CV', run: function () { go('dossier'); later(function () { declassify(); }, 500); } });
+    items.push({ g: 'atlas.pal.actions', label: T('atlas.declassify'), hint: 'CV', run: function () { go('dossier', null, true); later(function () { declassify(); }, 150); } });
     items.push({ g: 'atlas.pal.actions', label: T('atlas.pal.pixel'), hint: 'PIXEL', run: function () { App.setSkin('pixel'); } });
     ['en', 'pl', 'fr'].forEach(function (l) { items.push({ g: 'atlas.pal.actions', label: 'Language → ' + l.toUpperCase(), hint: l.toUpperCase(), run: function () { App.setLang(l); openPalette(); } }); });
     return items;
@@ -775,7 +824,11 @@
     list.innerHTML = html;
     $$('.a-pal-it', list).forEach(function (b) {
       b.addEventListener('click', function () { runPal(+b.dataset.i); });
-      b.addEventListener('mousemove', function () { if (palSel !== +b.dataset.i) { palSel = +b.dataset.i; renderPalette($('.a-pal-in input').value); } });
+      b.addEventListener('pointermove', function () {
+        if (palSel === +b.dataset.i) return;
+        palSel = +b.dataset.i;
+        $$('.a-pal-it', list).forEach(function (x) { var on = x === b; x.classList.toggle('sel', on); x.setAttribute('aria-selected', on); });
+      });
     });
     var sel = $('.a-pal-it.sel', list); if (sel) sel.scrollIntoView({ block: 'nearest' });
   }
@@ -789,28 +842,24 @@
   function closePalette() { var p = $('.a-palette'); if (p) p.hidden = true; }
 
   /* ---------- behaviour ---------- */
-  function go(sec, sel) {
+  function go(sec, sel, kbd) {
     var el = root.querySelector('#a-' + sec); if (!el) return;
     var target = sel ? root.querySelector(sel) || el : el;
     var y = target.getBoundingClientRect().top + scrollY - (innerWidth <= 900 ? 64 : 76);
-    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    scrollTo({ top: y, behavior: reduce.matches || kbd ? 'auto' : 'smooth' });   /* never animate keyboard-initiated moves */
     if (sel && target !== el) { target.classList.add('flash'); later(function () { target.classList.remove('flash'); }, 1600); }
   }
   function copyEmail() {
-    if (!S.email || !navigator.clipboard) return;
-    navigator.clipboard.writeText(S.email).then(function () { App.toast(T('atlas.copied'), S.email, 'mail'); }, function () {});
+    var btn = $('[data-copy]');
+    var fail = function () { App.toast(T('atlas.copyfail'), S.email, 'mail'); };
+    if (!S.email || !navigator.clipboard) return fail();
+    navigator.clipboard.writeText(S.email).then(function () {
+      if (btn) { btn.classList.add('done'); clearTimeout(btn._t); btn._t = setTimeout(function () { btn.classList.remove('done'); }, 1600); }
+      App.toast(T('atlas.copied'), S.email, 'mail');
+    }, fail);
   }
-  function countUp(el) {
-    if (el.dataset.done) return; el.dataset.done = '1';
-    var to = +el.dataset.count || 0;
-    if (reduce.matches || !to) { el.textContent = fmtNum(to); return; }
-    var t0 = performance.now();
-    (function step(now) {
-      var k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = fmtNum(Math.round((+el.dataset.count || to) * e));
-      if (k < 1) requestAnimationFrame(step);
-    })(t0);
-  }
+  /* numbers are data: show the final value, never count up (remove-animations) */
+  function countUp(el) { el.dataset.done = '1'; var n = +el.dataset.count; el.textContent = n > 0 ? fmtNum(n) : (el.closest('[data-kpi="contrib"]') ? '—' : fmtNum(n || 0)); }
   function wire() {
     $$('[data-a-lang]').forEach(function (b) { b.addEventListener('click', function () { App.setLang(b.dataset.aLang); }); });
     $$('[data-a-skin]').forEach(function (b) { b.addEventListener('click', function () { App.setSkin(b.dataset.aSkin); }); });
@@ -855,7 +904,7 @@
           if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
         });
         var n = Object.keys(state.seen).length, pc = Math.round(n / SECTIONS.length * 100), pr = $('[data-prog]');
-        if (pr) { pr.textContent = pc + '%'; $('[data-progbar]').style.width = pc + '%'; $('[data-left]').textContent = n >= SECTIONS.length ? T('atlas.done') : T('atlas.minleft').replace('{n}', Math.max(1, Math.ceil((SECTIONS.length - n) * 0.5))); }
+        if (pr) { pr.textContent = pc + '%'; $('[data-progbar]').style.setProperty('--p', pc / 100); $('[data-left]').textContent = n >= SECTIONS.length ? T('atlas.done') : T('atlas.minleft').replace('{n}', Math.max(1, Math.ceil((SECTIONS.length - n) * 0.5))); }
       });
     }, { rootMargin: '-40% 0px -55% 0px' });
     $$('[data-a-sec]').forEach(function (s) { navIO.observe(s); });
@@ -867,6 +916,9 @@
         revIO.unobserve(e.target);
       });
     }, { rootMargin: '0px 0px -8% 0px' });
+    $$('.a-grid').forEach(function (gr) {
+      var d = 0; Array.prototype.forEach.call(gr.children, function (c, i) { c.style.setProperty('--sd', d + 'ms'); d += [40, 70, 30, 60, 50][i % 5]; });
+    });
     $$('.a-card').forEach(function (c) { revIO.observe(c); });
     state.io.push(navIO, revIO);
   }
@@ -883,7 +935,7 @@
     if (e.key === '/') { e.preventDefault(); openPalette(); return; }
     if (e.key === 'Escape') { closePalette(); return; }
     var n = parseInt(e.key, 10);
-    if (n >= 1 && n <= SECTIONS.length && $('.a-palette').hidden) { e.preventDefault(); go(SECTIONS[n - 1][0]); }
+    if (n >= 1 && n <= SECTIONS.length && $('.a-palette').hidden) { e.preventDefault(); go(SECTIONS[n - 1][0], null, true); }
   }
   addEventListener('keydown', onKey);
   var rz, lastW = 0;
@@ -898,7 +950,11 @@
     var y = scrollY;
     state.timers.forEach(clearTimeout); state.timers = [];
     root.innerHTML = shell();
+    if (state.shown) root.classList.add('settled');      /* re-render (e.g. language): no entrance replay */
+    $$('[data-count]').forEach(countUp);
     wire(); renderAssetRows(); drawGraph(); drawTimeline(); drawSignals();
+    if (state.shown) $$('.a-card').forEach(function (c) { c.classList.add('in'); });
+    state.shown = true;
     requestAnimationFrame(function () { lastW = root.clientWidth; drawMap(); drawTimeline(); drawSignals(); });
     tickClock();
     if (location.hash === '#cv') declassify(true);
@@ -911,14 +967,19 @@
     el.className = 'a-toast' + (icon === 'trophy' ? ' warn' : '');
     el.innerHTML = '<span class="a-toast-ico">' + ico(map[icon] || 'bell') + '</span><span><b>' + esc(title) + '</b><span>' + esc(text) + '</span></span>';
     box.appendChild(el);
-    setTimeout(function () { el.classList.add('out'); }, 4200);
-    setTimeout(function () { el.remove(); }, 4600);
+    var left = 4200, started = performance.now(), timer;
+    var dismiss = function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 220); };
+    var run = function () { started = performance.now(); timer = setTimeout(dismiss, left); };
+    var pause = function () { clearTimeout(timer); left -= performance.now() - started; };
+    el.addEventListener('pointerenter', pause); el.addEventListener('pointerleave', run);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else if (el.isConnected) run(); });
+    run();
   }
   window.Atlas = {
     toast: function (title, text, icon) { toast(title === T('toast.title') ? T('atlas.notice') : title, text, icon); },
     render: render,
     show: function () {
-      state.visible = true; render();
+      state.visible = true; state.shown = false; root.classList.remove('settled'); render();
       clearInterval(state.clock); state.clock = setInterval(tickClock, 1000);
       if (location.hash === '#cv') later(function () { go('dossier'); }, 200);
     },

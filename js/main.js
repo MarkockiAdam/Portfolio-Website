@@ -70,7 +70,7 @@
     $('#projects').innerHTML = S.projects.map(function (p, i) {
       var links = p.links || [];
       var primary = links.filter(function (l) { return l.label === 'App Store'; })[0] || links[0];
-      var label = function (l) { return /^[\w-]+\.[a-z]{2,}$/i.test(l.label) ? T('work.site') : l.label; };
+      var label = function (l) { return /^[\w.-]+\.[a-z]{2,}$/i.test(l.label) ? T('work.site') : l.label; };
       var ordered = primary ? [primary].concat(links.filter(function (l) { return l !== primary; })) : [];
       var btns = ordered.map(function (l, k) {
         return '<a class="pbtn notch' + (k === 0 ? ' main' : '') + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
@@ -78,10 +78,11 @@
       }).join('');
       var icon = p.image ? '<img class="app-icon" src="' + esc(p.image) + '" alt="" width="96" height="96" loading="lazy">' : '<span class="tile notch">' + PixelIcon(p.icon) + '</span>';
       var kind = p.kind ? (p.kind[lang] || p.kind.en) : '';
-      return '<article class="project notch reveal' + (p.featured ? ' featured' : '') + '" style="--i:' + i + ';--acc:' + esc(p.accent || '#7fa6ff') + '">' +
+      return '<article class="project notch reveal' + (p.featured ? ' featured' : '') + (p.wide ? ' wide' : '') + '" style="--i:' + i + ';--acc:' + esc(p.accent || '#7fa6ff') + '">' +
         '<div class="stage"><span class="glow"></span>' + icon + (kind ? '<span class="kind px">' + esc(kind) + '</span>' : '') + '</div>' +
         '<div class="pbody">' +
           (p.badge ? '<span class="win notch">' + PixelIcon('trophy') + '<span>' + esc(T('work.winner')) + '</span></span>' : '') +
+        (p.oss ? '<span class="win oss notch">' + PixelIcon('heart') + '<span>' + esc(T('work.oss')) + '</span></span>' : '') +
           '<h3>' + esc(p.name) + '</h3>' +
           '<p>' + esc(p.desc[lang] || p.desc.en) + '</p>' +
           '<div class="pactions">' + btns + '</div>' +
@@ -330,26 +331,40 @@
       history.replaceState(null, '', location.pathname + q + location.hash);
     }
   }
+  /* Into ATLAS. The full boot plays once ever; after that it's a 300ms flash.
+     Any click or key skips it (no artificial waiting). */
   function bootThen(done) {
-    var box = $('#boot'), lines = [
+    var box = $('#boot'), first = once('boot'), lines = first ? [
       'ATLAS · secure session',
       '> resolving subject … MARKOCKI, ADAM',
       '> sources: github · app store · terracracovianum.org',
       '> building link graph … ' + (S.projects.length + (S.collab ? S.collab.items.length : 0) + 6) + ' nodes',
       '> ACCESS GRANTED'
-    ];
-    var step = 150, end = 110 + lines.length * step;
+    ] : ['> ACCESS GRANTED'];
+    var step = first ? 150 : 0, end = (first ? 110 : 40) + lines.length * step + (first ? 180 : 220), timers = [], finished = false;
     box.innerHTML = ''; box.classList.add('on');
     lines.forEach(function (t, i) {
-      setTimeout(function () {
+      timers.push(setTimeout(function () {
         var p = document.createElement('p'); p.textContent = t;
         if (i === lines.length - 1) p.className = 'ok';
-        box.appendChild(p); blip([880 + i * 60]);
-      }, 110 + i * step);
+        box.appendChild(p); if (first) blip([880 + i * 60]);
+      }, (first ? 110 : 40) + i * step));
     });
-    setTimeout(function () { done(); box.classList.add('out'); }, end + 180);
-    setTimeout(function () { box.classList.remove('on', 'out'); box.innerHTML = ''; }, end + 700);
+    var finish = function () {
+      if (finished) return; finished = true;
+      timers.forEach(clearTimeout);
+      removeEventListener('pointerdown', finish, true); removeEventListener('keydown', finish, true);
+      done();
+      /* let the heavy console render land first, then fade the overlay */
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        box.classList.add('out');
+        setTimeout(function () { box.classList.remove('on', 'out'); box.innerHTML = ''; }, 260);
+      }); });
+    };
+    addEventListener('pointerdown', finish, true); addEventListener('keydown', finish, true);
+    timers.push(setTimeout(finish, end));
   }
+  /* Back to PIXEL: random pixel cover/uncover — paints only the new cells each frame. */
   function dissolveThen(done) {
     var cv = $('#dissolve'), ctx = cv.getContext('2d'), C = 28;
     var w = Math.ceil(innerWidth / C), h = Math.ceil(innerHeight / C), cells = [];
@@ -357,14 +372,16 @@
     for (var i = 0; i < w * h; i++) cells.push(i);
     for (var j = cells.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = cells[j]; cells[j] = cells[r]; cells[r] = t; }
     var tones = ['#3d6fe0', '#6290ec', '#2855cc', '#a2c1f6'];
-    var start = performance.now(), D = 340, phase = 0;
+    var start = performance.now(), D = 300, phase = 0, drawn = 0;
     (function frame(now) {
       var k = Math.min(1, (now - start) / D), n = Math.floor(k * cells.length);
       if (phase === 0) {
-        for (var a = 0; a < n; a++) { var c = cells[a]; ctx.fillStyle = tones[c % 4]; ctx.fillRect(c % w, Math.floor(c / w), 1, 1); }
-        if (k >= 1) { phase = 1; done(); start = now; }
+        for (var a = drawn; a < n; a++) { var c = cells[a]; ctx.fillStyle = tones[c % 4]; ctx.fillRect(c % w, Math.floor(c / w), 1, 1); }
+        drawn = n;
+        if (k >= 1) { phase = 1; done(); start = now; drawn = 0; }
       } else {
-        for (var b = 0; b < n; b++) { var c2 = cells[b]; ctx.clearRect(c2 % w, Math.floor(c2 / w), 1, 1); }
+        for (var b = drawn; b < n; b++) { var c2 = cells[b]; ctx.clearRect(c2 % w, Math.floor(c2 / w), 1, 1); }
+        drawn = n;
         if (k >= 1) { cv.classList.remove('on'); return; }
       }
       requestAnimationFrame(frame);
