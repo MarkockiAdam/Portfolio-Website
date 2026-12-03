@@ -168,7 +168,7 @@
     $$('[data-i18n-label]').forEach(function (el) { el.setAttribute('aria-label', T(el.dataset.i18nLabel)); });
     $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === lang); });
     document.title = T('meta.title');
-    renderProjects(); renderCollab(); renderJourney(); renderCV(); updateHeatTotal();
+    renderProjects(); renderCollab(); renderWrapped(); renderJourney(); renderCV(); updateHeatTotal();
     syncChest();
     paintIcons(); observeReveals();
     if (window.Atlas) Atlas.render();
@@ -262,6 +262,105 @@
     if (!chest) return;
     $('.chest-title', chest).textContent = T(chestOpen ? 'cv.close' : 'cv.open');
     chest.setAttribute('aria-expanded', chestOpen);
+  }
+  /* ---------- 2026 Wrapped: a tappable story ---------- */
+  var W = { i: 0, timer: 0, t0: 0, left: 0, paused: false, seen: false, n: 6, DUR: 4200 };
+  function wDate(kind, n) {
+    var d = kind === 'm' ? new Date(2026, n, 1) : new Date(2026, 10, 1 + ((n - new Date(2026, 10, 1).getDay()) + 7) % 7);
+    return d.toLocaleDateString(lang, kind === 'm' ? { month: 'long' } : { weekday: 'long' });
+  }
+  function renderWrapped() {
+    var box = $('#wrapped'), w = S.wrapped; if (!box) return;
+    if (!w) { box.hidden = true; return; }
+    var y = w.year, fmt = function (n) { return Number(n).toLocaleString(lang); };
+    var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+    var month = cap(wDate('m', w.bestMonth)), day = cap(wDate('d', w.bestDay));
+    var blocks = ''; for (var b = 0; b < 21; b++) blocks += '<i style="--b:' + b + '"></i>';
+    var bar = w.languages.map(function (l) { return '<i style="flex:' + l[1] + ';background:' + l[2] + '"></i>'; }).join('');
+    var legend = w.languages.map(function (l) { return '<li><i style="background:' + l[2] + '"></i>' + esc(l[0]) + ' <b>' + l[1] + '%</b></li>'; }).join('');
+    var spark = ''; for (var k = 0; k < 14; k++) spark += '<i style="--k:' + k + '"></i>';
+    var slides = [
+      ['lime', '<p class="w-k">' + esc(T('w.shipped')) + '</p><b class="w-huge">' + fmt(w.commits) + '</b><p class="w-big">' + esc(T('w.commits')) + '.</p>' +
+        '<p class="w-pill">' + esc(w.rank) + ' <span>' + esc(T('w.ofdevs')) + '</span></p>'],
+      ['pink', '<p class="w-k">' + esc(T('w.streak')) + '</p><b class="w-huge" data-wcount="' + w.streak + '">' + w.streak + '</b><p class="w-big">' + esc(T('w.inarow')) + '</p><div class="w-blocks">' + blocks + '</div>'],
+      ['lilac', '<p class="w-k">' + esc(T('w.peak')) + '</p><div class="w-peaks"><div><b>' + esc(month) + '</b><span>' + esc(T('w.bestmonth')) + '</span></div><div><b>' + esc(day) + '</b><span>' + esc(T('w.bestday')) + '</span></div></div>'],
+      ['ink', '<p class="w-k">' + esc(T('w.langs')) + '</p><b class="w-lang">' + esc(w.languages[0][0]) + '</b><div class="w-bar">' + bar + '</div><ul class="w-legend">' + legend + '</ul>'],
+      ['blue', '<p class="w-k">' + esc(T('w.stars')) + ' · ' + w.stars + ' ✦</p><p class="w-k w-k2">' + esc(T('w.power')) + '</p><b class="w-power">' + esc(w.power) + '</b><div class="w-spark" aria-hidden="true">' + spark + '</div>'],
+      ['orange', '<p class="w-k">' + esc(T('w.recap')) + ' · ' + y + '</p><dl class="w-grid">' +
+        '<div><dt>' + esc(T('w.commits')) + '</dt><dd>' + fmt(w.commits) + '</dd></div>' +
+        '<div><dt>' + esc(T('w.streak')) + '</dt><dd>' + w.streak + '</dd></div>' +
+        '<div><dt>' + esc(T('w.bestmonth')) + '</dt><dd>' + esc(month) + '</dd></div>' +
+        '<div><dt>' + esc(T('w.bestday')) + '</dt><dd>' + esc(day) + '</dd></div>' +
+        '<div><dt>' + esc(T('w.langs')) + '</dt><dd>' + esc(w.languages[0][0]) + '</dd></div>' +
+        '<div><dt>' + esc(T('w.power')) + '</dt><dd>' + esc(w.power) + '</dd></div></dl>' +
+        '<div class="w-end"><button type="button" class="w-replay notch">↺ ' + esc(T('w.replay')) + '</button>' +
+        '<a href="' + esc(w.source.url) + '" target="_blank" rel="noopener">' + esc(T('w.data')) + ': ' + esc(w.source.label) + ' ↗</a></div>']
+    ];
+    W.n = slides.length;
+    box.innerHTML =
+      '<header class="w-head" data-dim><div><p class="kicker px">' + esc(T('w.my').replace('{y}', y)) + '</p><h2>' + esc(T('w.title').replace('{y}', y)) + '</h2><p class="muted">' + esc(T('w.sub')) + '</p></div></header>' +
+      '<div class="w-story notch" tabindex="0" role="region" aria-roledescription="carousel" aria-label="' + esc(T('w.title').replace('{y}', y)) + '">' +
+        '<div class="w-prog">' + slides.map(function () { return '<i><b></b></i>'; }).join('') + '</div>' +
+        '<div class="w-top"><span class="w-av notch"><img src="' + esc(S.photo) + '" alt="" width="40" height="40"></span><span>@' + esc(S.github) + '</span><span class="w-yr">' + y + '</span></div>' +
+        slides.map(function (sl, i) { return '<section class="w-slide w-' + sl[0] + '" aria-hidden="' + (i !== W.i) + '" data-w="' + i + '"><div class="w-in">' + sl[1] + '</div></section>'; }).join('') +
+        '<button type="button" class="w-tap w-prev" aria-label="' + esc(T('w.prev')) + '"></button><button type="button" class="w-tap w-next" aria-label="' + esc(T('w.next')) + '"></button>' +
+      '</div>';
+    wireWrapped(box);
+    wShow(W.i, true);
+  }
+  function wShow(i, quiet) {
+    var box = $('#wrapped'); if (!box || !S.wrapped) return;
+    W.i = (i + W.n) % W.n;
+    $$('.w-slide', box).forEach(function (s, k) { var on = k === W.i; s.classList.toggle('on', on); s.classList.toggle('past', k < W.i); s.setAttribute('aria-hidden', !on); });
+    $$('.w-prog i', box).forEach(function (p, k) { p.classList.toggle('done', k < W.i); p.classList.toggle('now', k === W.i); });
+    var bar = $('.w-prog i.now b', box); if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+    if (!quiet) blip([520 + W.i * 70]);
+    var slide = $('.w-slide.on', box);
+    if (W.i === 4 && !quiet) {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) slide.classList.add('pop');
+      if (once('sage')) setTimeout(function () { toast(T('toast.title'), T('w.unlocked').replace('{p}', S.wrapped.power), 'star'); }, 500);
+    }
+    wTimer(W.DUR);
+  }
+  function wTimer(ms) {
+    clearTimeout(W.timer);
+    var box = $('#wrapped'); if (!box) return;
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.classList.toggle('w-static', reduce);
+    if (reduce || W.paused || !W.seen || W.i === W.n - 1) { box.classList.add('w-hold'); return; }
+    box.classList.remove('w-hold');
+    W.t0 = performance.now(); W.left = ms;
+    W.timer = setTimeout(function () { wShow(W.i + 1); }, ms);
+  }
+  function wPause(on) {
+    var box = $('#wrapped'); if (!box) return;
+    if (on && !W.paused) { W.paused = true; clearTimeout(W.timer); W.left = Math.max(300, W.left - (performance.now() - W.t0)); box.classList.add('w-hold'); }
+    else if (!on && W.paused) { W.paused = false; wTimer(W.left || W.DUR); }
+  }
+  function wireWrapped(box) {
+    var st = $('.w-story', box), downAt = 0, sx = 0;
+    $('.w-next', box).addEventListener('click', function () { if (performance.now() - downAt < 300) wShow(W.i + 1); });
+    $('.w-prev', box).addEventListener('click', function () { if (performance.now() - downAt < 300) wShow(W.i - 1); });
+    st.addEventListener('pointerdown', function (e) { downAt = performance.now(); sx = e.clientX; wPause(true); });
+    st.addEventListener('pointerup', function (e) {
+      var dx = e.clientX - sx; wPause(false);
+      if (Math.abs(dx) > 40) { downAt = 0; wShow(W.i + (dx < 0 ? 1 : -1)); }
+    });
+    st.addEventListener('pointercancel', function () { wPause(false); });
+    st.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); wShow(W.i + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); wShow(W.i - 1); }
+    });
+    var rp = $('.w-replay', box); if (rp) rp.addEventListener('click', function (e) { e.stopPropagation(); wShow(0); });
+    var lk = $('.w-end a', box); if (lk) lk.addEventListener('click', function (e) { e.stopPropagation(); });
+    if (W.io) W.io.disconnect();
+    W.io = new IntersectionObserver(function (es) {
+      var vis = es[0].isIntersecting;
+      if (vis && !W.seen) { W.seen = true; W.paused = false; wTimer(W.DUR); }
+      else if (!W.seen) return;
+      else if (vis) wPause(false); else wPause(true);
+    }, { threshold: 0.3 });
+    W.io.observe(st);
   }
   function burst() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
