@@ -116,6 +116,23 @@ window.SITE = {
         { label: "markockidev.github.io", url: "https://markockidev.github.io/Moss-Website/" },
         { label: "GitHub", url: "https://github.com/MarkockiAdam/Moss" }
       ]
+    },
+    {
+      name: "Inlet",
+      platform: "macOS · Rust", status: "oss",            // used by the ATLAS style
+      wide: true, oss: true,
+      accent: "#4f9be8",
+      kind: { en: "Open-source email", pl: "Poczta open source", fr: "E-mail open source" },
+      image: "assets/projects/inlet.png",
+      desc: {
+        en: "One calm inbox for all your email: Gmail, iCloud, Outlook and any IMAP account in one quiet list. People first, newsletters out of the way, no tracking pixels — and no server in the middle. Free for everyone.",
+        pl: "Jedna spokojna skrzynka na całą pocztę: Gmail, iCloud, Outlook i każde konto IMAP na jednej cichej liście. Najpierw ludzie, newslettery na bok, bez pikseli śledzących — i bez serwera pośrodku. Darmowa dla wszystkich.",
+        fr: "Une seule boîte de réception, au calme, pour tous vos e-mails : Gmail, iCloud, Outlook et tout compte IMAP dans une liste paisible. Les personnes d’abord, les newsletters à l’écart, aucun pixel espion — et aucun serveur au milieu. Gratuite pour tous."
+      },
+      links: [
+        { label: "markockiadam.github.io", url: "https://markockiadam.github.io/Inlet-website/" },
+        { label: "GitHub", url: "https://github.com/MarkockiAdam/Inlet" }
+      ]
     }
   ],
 
