@@ -243,8 +243,25 @@
       '<div class="a-grid">' +
         '<article class="a-card span-8"><div class="a-card-head"><h3>' + esc(T('atlas.weekly')) + '</h3><span class="a-readout mono" data-weekread></span></div><div class="a-chart" data-weekly></div></article>' +
         '<article class="a-card span-4 a-stats" data-stats></article>' +
+        sReview() +
         '<article class="a-card span-12"><div class="a-card-head"><h3>' + esc(T('atlas.daily')) + '</h3>' + ext('https://github.com/' + S.github, 'GitHub', 'a-link sm') + '</div><div class="a-heatwrap"><ul class="a-daylabels" data-daylabels></ul><div class="a-scroll" data-heatscroll><svg class="a-heat" data-heat></svg></div></div></article>' +
       '</div></section>';
+  }
+  function sReview() {
+    var w = S.wrapped; if (!w) return '';
+    var d = function (kind, n) { var x = kind === 'm' ? new Date(2026, n, 1) : new Date(2026, 10, 1 + ((n - new Date(2026, 10, 1).getDay()) + 7) % 7); return x.toLocaleDateString(lang(), kind === 'm' ? { month: 'long' } : { weekday: 'long' }); };
+    var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+    var tile = function (k, v, cls) { return '<div class="a-rv-k' + (cls ? ' ' + cls : '') + '"><span>' + esc(k) + '</span><b class="mono">' + esc(v) + '</b></div>'; };
+    return '<article class="a-card a-review span-12"><div class="a-card-head"><div><h3>' + esc(T('atlas.review')) + ' · ' + w.year + '</h3><p class="a-note">' + esc(T('atlas.review.sub')) + '</p></div>' +
+      '<span class="a-chip a-sage">' + esc(T('atlas.class')) + ': ' + esc(w.power.toUpperCase()) + '</span></div>' +
+      '<div class="a-rv-row">' +
+        tile(T('w.commits'), fmtNum(w.commits)) + tile(T('atlas.rank'), w.rank, 'hi') + tile(T('w.streak'), w.streak + 'd') + tile(T('w.stars'), String(w.stars)) +
+      '</div>' +
+      '<div class="a-rv-low"><div class="a-rv-mix"><p class="a-rv-l">' + esc(T('w.langs')) + '</p><div class="a-mix-bar">' +
+        w.languages.map(function (l, i) { return '<i style="flex:' + l[1] + ';background:' + ['#4c90f0', '#29a16a', '#d68a2e', '#8f99a8', '#5d6b7d'][i % 5] + '"></i>'; }).join('') + '</div>' +
+        '<ul class="a-rv-legend">' + w.languages.map(function (l, i) { return '<li><i style="background:' + ['#4c90f0', '#29a16a', '#d68a2e', '#8f99a8', '#5d6b7d'][i % 5] + '"></i>' + esc(l[0]) + ' <em class="mono">' + l[1] + '%</em></li>'; }).join('') + '</ul></div>' +
+        '<div class="a-rv-peak"><p class="a-rv-l">' + esc(T('atlas.peak')) + '</p><b>' + esc(cap(d('m', w.bestMonth))) + '</b><span>' + esc(cap(d('d', w.bestDay))) + '</span>' +
+        ext(w.source.url, w.source.label, 'a-link sm') + '</div></div></article>';
   }
   function drawSignals() {
     var days = App.heat.days;

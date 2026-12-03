@@ -116,6 +116,23 @@ window.SITE = {
         { label: "markockidev.github.io", url: "https://markockidev.github.io/Moss-Website/" },
         { label: "GitHub", url: "https://github.com/MarkockiAdam/Moss" }
       ]
+    },
+    {
+      name: "Inlet",
+      platform: "macOS · Rust", status: "oss",            // used by the ATLAS style
+      wide: true, oss: true,
+      accent: "#4f9be8",
+      kind: { en: "Open-source email", pl: "Poczta open source", fr: "E-mail open source" },
+      image: "assets/projects/inlet.png",
+      desc: {
+        en: "One calm inbox for all your email: Gmail, iCloud, Outlook and any IMAP account in one quiet list. People first, newsletters out of the way, no tracking pixels — and no server in the middle. Free for everyone.",
+        pl: "Jedna spokojna skrzynka na całą pocztę: Gmail, iCloud, Outlook i każde konto IMAP na jednej cichej liście. Najpierw ludzie, newslettery na bok, bez pikseli śledzących — i bez serwera pośrodku. Darmowa dla wszystkich.",
+        fr: "Une seule boîte de réception, au calme, pour tous vos e-mails : Gmail, iCloud, Outlook et tout compte IMAP dans une liste paisible. Les personnes d’abord, les newsletters à l’écart, aucun pixel espion — et aucun serveur au milieu. Gratuite pour tous."
+      },
+      links: [
+        { label: "markockiadam.github.io", url: "https://markockiadam.github.io/Inlet-website/" },
+        { label: "GitHub", url: "https://github.com/MarkockiAdam/Inlet" }
+      ]
     }
   ],
 
@@ -190,6 +207,15 @@ window.SITE = {
         ]
       }
     ]
+  },
+
+  /* GitHub year in review (from git-wrapped.com). Update each December. */
+  wrapped: {
+    year: 2026, commits: 2002, rank: "Top 1%", streak: 133, stars: 4, power: "Sage Mode",
+    bestMonth: 10,          /* 0 = January … 10 = November */
+    bestDay: 0,             /* 0 = Sunday */
+    languages: [["HTML", 48, "#d4ff3f"], ["JavaScript", 20, "#ff4fa8"], ["CSS", 13, "#c6b3ff"], ["Python", 11, "#ff6b1a"], ["TypeScript", 8, "#2f3cff"]],
+    source: { label: "git-wrapped.com", url: "https://git-wrapped.com/" }
   },
 
   /* CV timeline — newest first. gold: true = highlighted. next: true = locked "next quest". */
@@ -277,6 +303,31 @@ window.SITE = {
   /* Interface text in each language. */
   i18n: {
     en: {
+      "w.title": "{y} Wrapped",
+      "w.sub": "My year on GitHub. Tap to skip, hold to pause.",
+      "w.my": "My {y}",
+      "w.shipped": "This year I shipped",
+      "w.commits": "commits",
+      "w.ofdevs": "of developers",
+      "w.streak": "Longest streak",
+      "w.inarow": "days in a row",
+      "w.peak": "Peak moments",
+      "w.bestmonth": "Best month",
+      "w.bestday": "Best day",
+      "w.langs": "Top languages",
+      "w.stars": "Stars earned",
+      "w.power": "Power level",
+      "w.recap": "The recap",
+      "w.replay": "Replay",
+      "w.data": "Data",
+      "w.unlocked": "Power level unlocked: {p}",
+      "w.prev": "Previous",
+      "w.next": "Next",
+      "atlas.review": "Annual review",
+      "atlas.review.sub": "GitHub activity, full calendar year.",
+      "atlas.class": "Classification",
+      "atlas.rank": "Rank",
+      "atlas.peak": "Peak",
       "atlas.filter.desktop": "Desktop",
       "work.oss": "Open source", "atlas.status.oss": "Open source",
       "atlas.copyfail": "Couldn’t copy — here’s the address",
@@ -434,6 +485,31 @@ window.SITE = {
       "toast.explorer": "Explorer — you reached the end"
     },
     pl: {
+      "w.title": "{y} w pigułce",
+      "w.sub": "Mój rok na GitHubie. Stuknij, by przewinąć, przytrzymaj, by zatrzymać.",
+      "w.my": "Mój {y}",
+      "w.shipped": "W tym roku wypuściłem",
+      "w.commits": "commitów",
+      "w.ofdevs": "programistów",
+      "w.streak": "Najdłuższa seria",
+      "w.inarow": "dni z rzędu",
+      "w.peak": "Szczytowe momenty",
+      "w.bestmonth": "Najlepszy miesiąc",
+      "w.bestday": "Najlepszy dzień",
+      "w.langs": "Ulubione języki",
+      "w.stars": "Zdobyte gwiazdki",
+      "w.power": "Poziom mocy",
+      "w.recap": "Podsumowanie",
+      "w.replay": "Jeszcze raz",
+      "w.data": "Dane",
+      "w.unlocked": "Odblokowano poziom mocy: {p}",
+      "w.prev": "Wstecz",
+      "w.next": "Dalej",
+      "atlas.review": "Przegląd roczny",
+      "atlas.review.sub": "Aktywność na GitHubie, cały rok kalendarzowy.",
+      "atlas.class": "Klasyfikacja",
+      "atlas.rank": "Pozycja",
+      "atlas.peak": "Szczyt",
       "atlas.filter.desktop": "Desktop",
       "work.oss": "Open source", "atlas.status.oss": "Open source",
       "atlas.copyfail": "Nie udało się skopiować — oto adres",
@@ -591,6 +667,31 @@ window.SITE = {
       "toast.explorer": "Odkrywca — dotarłeś do końca"
     },
     fr: {
+      "w.title": "{y} en bref",
+      "w.sub": "Mon année sur GitHub. Touchez pour passer, maintenez pour mettre en pause.",
+      "w.my": "Mon {y}",
+      "w.shipped": "Cette année, j’ai livré",
+      "w.commits": "commits",
+      "w.ofdevs": "des développeurs",
+      "w.streak": "Plus longue série",
+      "w.inarow": "jours d’affilée",
+      "w.peak": "Moments forts",
+      "w.bestmonth": "Meilleur mois",
+      "w.bestday": "Meilleur jour",
+      "w.langs": "Langages préférés",
+      "w.stars": "Étoiles gagnées",
+      "w.power": "Niveau de puissance",
+      "w.recap": "Le récap",
+      "w.replay": "Rejouer",
+      "w.data": "Données",
+      "w.unlocked": "Niveau débloqué : {p}",
+      "w.prev": "Précédent",
+      "w.next": "Suivant",
+      "atlas.review": "Bilan annuel",
+      "atlas.review.sub": "Activité GitHub, année civile complète.",
+      "atlas.class": "Classification",
+      "atlas.rank": "Rang",
+      "atlas.peak": "Pic",
       "atlas.filter.desktop": "Bureau",
       "work.oss": "Open source", "atlas.status.oss": "Open source",
       "atlas.copyfail": "Copie impossible — voici l’adresse",
