@@ -118,20 +118,21 @@ window.SITE = {
       ]
     },
     {
-      name: "Inlet",
-      platform: "macOS · Rust", status: "oss",            // used by the ATLAS style
+      name: "One Tool",
+      platform: "macOS · Swift", status: "oss",           // used by the ATLAS style
       wide: true, oss: true,
-      accent: "#4f9be8",
-      kind: { en: "Open-source email", pl: "Poczta open source", fr: "E-mail open source" },
-      image: "assets/projects/inlet.png",
+      accent: "#7cc7a2",
+      kind: { en: "File toolbox", pl: "Narzędzia do plików", fr: "Boîte à outils fichiers" },
+      image: "assets/projects/onetool.png",
       desc: {
-        en: "One calm inbox for all your email: Gmail, iCloud, Outlook and any IMAP account in one quiet list. People first, newsletters out of the way, no tracking pixels — and no server in the middle. Free for everyone.",
-        pl: "Jedna spokojna skrzynka na całą pocztę: Gmail, iCloud, Outlook i każde konto IMAP na jednej cichej liście. Najpierw ludzie, newslettery na bok, bez pikseli śledzących — i bez serwera pośrodku. Darmowa dla wszystkich.",
-        fr: "Une seule boîte de réception, au calme, pour tous vos e-mails : Gmail, iCloud, Outlook et tout compte IMAP dans une liste paisible. Les personnes d’abord, les newsletters à l’écart, aucun pixel espion — et aucun serveur au milieu. Gratuite pour tous."
+        en: "Every file job, one drop away: 30 small tools in one Mac app. Compress images, PDFs and videos, convert HEIC to JPG, merge PDFs, copy text from screenshots, trim clips. Nothing is uploaded. Free and open source.",
+        pl: "Każda operacja na pliku na wyciągnięcie ręki: 30 małych narzędzi w jednej aplikacji na Maca. Kompresja zdjęć, PDF-ów i filmów, HEIC na JPG, łączenie PDF-ów, kopiowanie tekstu ze zrzutów ekranu, przycinanie klipów. Nic nie jest wysyłane do sieci. Darmowa i open source.",
+        fr: "Chaque tâche sur vos fichiers, à un glisser-déposer : 30 petits outils dans une seule app Mac. Compresser images, PDF et vidéos, convertir HEIC en JPG, fusionner des PDF, copier le texte d’une capture, couper des clips. Rien n’est envoyé en ligne. Gratuite et open source."
       },
       links: [
-        { label: "markockiadam.github.io", url: "https://markockiadam.github.io/Inlet-website/" },
-        { label: "GitHub", url: "https://github.com/MarkockiAdam/Inlet" }
+        { label: "Free download (Mac)", url: "https://github.com/MarkockiAdam/One-Tool/releases/latest/download/One-Tool.dmg" },
+        { label: "markockiadam.github.io", url: "https://markockiadam.github.io/One-Tool/" },
+        { label: "GitHub", url: "https://github.com/MarkockiAdam/One-Tool" }
       ]
     }
   ],

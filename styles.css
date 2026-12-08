@@ -720,7 +720,7 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
   .w-spark::before { font-size: 54px; }
 }
 
-/* open-source pair (Moss + Inlet): each takes half a row */
+/* open-source pair (Moss + One Tool): each takes half a row */
 .project.wide { grid-column: span 3; flex-direction: column; }
 .wide .stage { flex: none; height: 200px; min-height: 0; padding-top: 22px; }
 .wide .stage::after { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 2px; }
