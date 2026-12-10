@@ -116,6 +116,42 @@ window.SITE = {
         { label: "markockidev.github.io", url: "https://markockidev.github.io/Moss-Website/" },
         { label: "GitHub", url: "https://github.com/MarkockiAdam/Moss" }
       ]
+    },
+    {
+      name: "One Tool",
+      platform: "macOS · Swift", status: "oss",           // used by the ATLAS style
+      wide: true, oss: true,
+      accent: "#7cc7a2",
+      kind: { en: "File toolbox", pl: "Narzędzia do plików", fr: "Boîte à outils fichiers" },
+      image: "assets/projects/onetool.png",
+      desc: {
+        en: "Every file job, one drop away: 30 small tools in one Mac app. Compress images, PDFs and videos, convert HEIC to JPG, merge PDFs, copy text from screenshots, trim clips. Nothing is uploaded. Free and open source.",
+        pl: "Każda operacja na pliku na wyciągnięcie ręki: 30 małych narzędzi w jednej aplikacji na Maca. Kompresja zdjęć, PDF-ów i filmów, HEIC na JPG, łączenie PDF-ów, kopiowanie tekstu ze zrzutów ekranu, przycinanie klipów. Nic nie jest wysyłane do sieci. Darmowa i open source.",
+        fr: "Chaque tâche sur vos fichiers, à un glisser-déposer : 30 petits outils dans une seule app Mac. Compresser images, PDF et vidéos, convertir HEIC en JPG, fusionner des PDF, copier le texte d’une capture, couper des clips. Rien n’est envoyé en ligne. Gratuite et open source."
+      },
+      links: [
+        { label: "Free download (Mac)", url: "https://github.com/MarkockiAdam/One-Tool/releases/latest/download/One-Tool.dmg" },
+        { label: "markockiadam.github.io", url: "https://markockiadam.github.io/One-Tool/" },
+        { label: "GitHub", url: "https://github.com/MarkockiAdam/One-Tool" }
+      ]
+    },
+    {
+      name: "Bindle",
+      platform: "macOS · Swift", status: "oss",           // used by the ATLAS style
+      wide: true, oss: true,
+      accent: "#d9822b",
+      kind: { en: "Finder replacement", pl: "Zamiennik Findera", fr: "Remplaçant du Finder" },
+      image: "assets/projects/bindle.png",
+      desc: {
+        en: "A simpler, faster Finder for your Mac. Search every disk in plain English (“big videos in downloads”), clear out duplicates and old installers with Clean Up, and give folders their own colours. Free and open source.",
+        pl: "Prostszy i szybszy Finder dla Twojego Maca. Szukaj na wszystkich dyskach zwykłym językiem („duże filmy w pobranych”), usuwaj duplikaty i stare instalatory narzędziem Clean Up i nadawaj folderom własne kolory. Darmowy i open source.",
+        fr: "Un Finder plus simple et plus rapide pour votre Mac. Cherchez sur tous vos disques en langage courant (« grosses vidéos dans téléchargements »), supprimez doublons et vieux installeurs avec Clean Up, et donnez à chaque dossier sa couleur. Gratuit et open source."
+      },
+      links: [
+        { label: "Free download (Mac)", url: "https://github.com/MarkockiAdam/Bindle/releases/latest/download/Bindle.zip" },
+        { label: "markockiadam.github.io", url: "https://markockiadam.github.io/Bindle/" },
+        { label: "GitHub", url: "https://github.com/MarkockiAdam/Bindle" }
+      ]
     }
   ],
 
@@ -190,6 +226,15 @@ window.SITE = {
         ]
       }
     ]
+  },
+
+  /* GitHub year in review (from git-wrapped.com). Update each December. */
+  wrapped: {
+    year: 2026, commits: 2002, rank: "Top 1%", streak: 133, stars: 4, power: "Sage Mode",
+    bestMonth: 10,          /* 0 = January … 10 = November */
+    bestDay: 0,             /* 0 = Sunday */
+    languages: [["HTML", 48, "#d4ff3f"], ["JavaScript", 20, "#ff4fa8"], ["CSS", 13, "#c6b3ff"], ["Python", 11, "#ff6b1a"], ["TypeScript", 8, "#2f3cff"]],
+    source: { label: "git-wrapped.com", url: "https://git-wrapped.com/" }
   },
 
   /* CV timeline — newest first. gold: true = highlighted. next: true = locked "next quest". */
@@ -277,6 +322,31 @@ window.SITE = {
   /* Interface text in each language. */
   i18n: {
     en: {
+      "w.title": "{y} Wrapped",
+      "w.sub": "My year on GitHub. Tap to skip, hold to pause.",
+      "w.my": "My {y}",
+      "w.shipped": "This year I shipped",
+      "w.commits": "commits",
+      "w.ofdevs": "of developers",
+      "w.streak": "Longest streak",
+      "w.inarow": "days in a row",
+      "w.peak": "Peak moments",
+      "w.bestmonth": "Best month",
+      "w.bestday": "Best day",
+      "w.langs": "Top languages",
+      "w.stars": "Stars earned",
+      "w.power": "Power level",
+      "w.recap": "The recap",
+      "w.replay": "Replay",
+      "w.data": "Data",
+      "w.unlocked": "Power level unlocked: {p}",
+      "w.prev": "Previous",
+      "w.next": "Next",
+      "atlas.review": "Annual review",
+      "atlas.review.sub": "GitHub activity, full calendar year.",
+      "atlas.class": "Classification",
+      "atlas.rank": "Rank",
+      "atlas.peak": "Peak",
       "atlas.filter.desktop": "Desktop",
       "work.oss": "Open source", "atlas.status.oss": "Open source",
       "atlas.copyfail": "Couldn’t copy — here’s the address",
@@ -434,6 +504,31 @@ window.SITE = {
       "toast.explorer": "Explorer — you reached the end"
     },
     pl: {
+      "w.title": "{y} w pigułce",
+      "w.sub": "Mój rok na GitHubie. Stuknij, by przewinąć, przytrzymaj, by zatrzymać.",
+      "w.my": "Mój {y}",
+      "w.shipped": "W tym roku wypuściłem",
+      "w.commits": "commitów",
+      "w.ofdevs": "programistów",
+      "w.streak": "Najdłuższa seria",
+      "w.inarow": "dni z rzędu",
+      "w.peak": "Szczytowe momenty",
+      "w.bestmonth": "Najlepszy miesiąc",
+      "w.bestday": "Najlepszy dzień",
+      "w.langs": "Ulubione języki",
+      "w.stars": "Zdobyte gwiazdki",
+      "w.power": "Poziom mocy",
+      "w.recap": "Podsumowanie",
+      "w.replay": "Jeszcze raz",
+      "w.data": "Dane",
+      "w.unlocked": "Odblokowano poziom mocy: {p}",
+      "w.prev": "Wstecz",
+      "w.next": "Dalej",
+      "atlas.review": "Przegląd roczny",
+      "atlas.review.sub": "Aktywność na GitHubie, cały rok kalendarzowy.",
+      "atlas.class": "Klasyfikacja",
+      "atlas.rank": "Pozycja",
+      "atlas.peak": "Szczyt",
       "atlas.filter.desktop": "Desktop",
       "work.oss": "Open source", "atlas.status.oss": "Open source",
       "atlas.copyfail": "Nie udało się skopiować — oto adres",
@@ -591,6 +686,31 @@ window.SITE = {
       "toast.explorer": "Odkrywca — dotarłeś do końca"
     },
     fr: {
+      "w.title": "{y} en bref",
+      "w.sub": "Mon année sur GitHub. Touchez pour passer, maintenez pour mettre en pause.",
+      "w.my": "Mon {y}",
+      "w.shipped": "Cette année, j’ai livré",
+      "w.commits": "commits",
+      "w.ofdevs": "des développeurs",
+      "w.streak": "Plus longue série",
+      "w.inarow": "jours d’affilée",
+      "w.peak": "Moments forts",
+      "w.bestmonth": "Meilleur mois",
+      "w.bestday": "Meilleur jour",
+      "w.langs": "Langages préférés",
+      "w.stars": "Étoiles gagnées",
+      "w.power": "Niveau de puissance",
+      "w.recap": "Le récap",
+      "w.replay": "Rejouer",
+      "w.data": "Données",
+      "w.unlocked": "Niveau débloqué : {p}",
+      "w.prev": "Précédent",
+      "w.next": "Suivant",
+      "atlas.review": "Bilan annuel",
+      "atlas.review.sub": "Activité GitHub, année civile complète.",
+      "atlas.class": "Classification",
+      "atlas.rank": "Rang",
+      "atlas.peak": "Pic",
       "atlas.filter.desktop": "Bureau",
       "work.oss": "Open source", "atlas.status.oss": "Open source",
       "atlas.copyfail": "Copie impossible — voici l’adresse",

@@ -108,9 +108,14 @@
     add('uek', 'Krakow Univ. of Economics', 'org', 330, 395, { go: 'timeline' });
     add('wise', 'UEK Honors WISE', 'org', 140, 455, { go: 'dossier' });
     add('parl', 'Student Parliament', 'org', 150, 345, { go: 'dossier' });
-    add('apple', 'Swift Student Challenge', 'award', 700, 95, { go: 'timeline' });
-    var spots = [[790, 185], [880, 290], [800, 400], [650, 450], [950, 375]];
-    S.projects.forEach(function (p, i) { var s = spots[i] || [500 + Math.cos(i * 0.9) * 330, 270 + Math.sin(i * 0.9) * 200]; add('p' + i, p.name, 'proj', s[0], s[1], { go: 'assets', row: 'p' + i }); edges.push(['adam', 'p' + i]); });
+    add('apple', 'Swift Student Challenge', 'award', 650, 38, { go: 'timeline' });
+    /* projects on an even arc to the right of the subject: scales to any count without collisions */
+    var np = S.projects.length, a0 = -62, a1 = 78;
+    S.projects.forEach(function (p, i) {
+      var ang = (np > 1 ? a0 + (a1 - a0) * i / (np - 1) : 0) * Math.PI / 180;
+      add('p' + i, p.name, 'proj', 500 + Math.cos(ang) * 370, 270 + Math.sin(ang) * 215, { go: 'assets', row: 'p' + i });
+      edges.push(['adam', 'p' + i]);
+    });
     var tools = S.collab ? S.collab.items : [];
     var tspots = [[95, 250], [80, 150], [150, 62], [300, 32], [450, 52], [540, 135]];   /* fanned so labels never collide */
     tools.forEach(function (t, i) {
@@ -121,6 +126,22 @@
     edges.push(['adam', 'terra'], ['adam', 'uek'], ['uek', 'wise'], ['uek', 'parl'], ['adam', 'apple']);
     var award = S.projects.findIndex(function (p) { return p.badge; });
     if (award > -1) edges.push(['apple', 'p' + award, 'award']);
+    /* nudge overlapping labels apart (estimated label boxes below each node) */
+    var box = function (n) {
+      var w = Math.min(260, String(n.label).length * (n.kind === 'tool' ? 6 : 7) + 8), ly = n.kind === 'center' ? 52 : n.kind === 'tool' ? 20 : 27;
+      return { x0: n.x - w / 2, x1: n.x + w / 2, y0: n.y - 12, y1: n.y + ly + 4 };
+    };
+    for (var pass = 0; pass < 40; pass++) {
+      var moved = false;
+      for (var i = 0; i < nodes.length; i++) for (var j = i + 1; j < nodes.length; j++) {
+        var A = box(nodes[i]), B = box(nodes[j]);
+        if (A.x0 < B.x1 && B.x0 < A.x1 && A.y0 < B.y1 && B.y0 < A.y1) {
+          var mv = nodes[j].kind === 'center' ? nodes[i] : nodes[j], other = mv === nodes[j] ? nodes[i] : nodes[j];
+          mv.y += mv.y >= other.y ? 6 : -6; mv.y = Math.max(20, Math.min(490, mv.y)); moved = true;
+        }
+      }
+      if (!moved) break;
+    }
     return { nodes: nodes, edges: edges };
   }
   function sGraph() {
@@ -243,8 +264,25 @@
       '<div class="a-grid">' +
         '<article class="a-card span-8"><div class="a-card-head"><h3>' + esc(T('atlas.weekly')) + '</h3><span class="a-readout mono" data-weekread></span></div><div class="a-chart" data-weekly></div></article>' +
         '<article class="a-card span-4 a-stats" data-stats></article>' +
+        sReview() +
         '<article class="a-card span-12"><div class="a-card-head"><h3>' + esc(T('atlas.daily')) + '</h3>' + ext('https://github.com/' + S.github, 'GitHub', 'a-link sm') + '</div><div class="a-heatwrap"><ul class="a-daylabels" data-daylabels></ul><div class="a-scroll" data-heatscroll><svg class="a-heat" data-heat></svg></div></div></article>' +
       '</div></section>';
+  }
+  function sReview() {
+    var w = S.wrapped; if (!w) return '';
+    var d = function (kind, n) { var x = kind === 'm' ? new Date(2026, n, 1) : new Date(2026, 10, 1 + ((n - new Date(2026, 10, 1).getDay()) + 7) % 7); return x.toLocaleDateString(lang(), kind === 'm' ? { month: 'long' } : { weekday: 'long' }); };
+    var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+    var tile = function (k, v, cls) { return '<div class="a-rv-k' + (cls ? ' ' + cls : '') + '"><span>' + esc(k) + '</span><b class="mono">' + esc(v) + '</b></div>'; };
+    return '<article class="a-card a-review span-12"><div class="a-card-head"><div><h3>' + esc(T('atlas.review')) + ' · ' + w.year + '</h3><p class="a-note">' + esc(T('atlas.review.sub')) + '</p></div>' +
+      '<span class="a-chip a-sage">' + esc(T('atlas.class')) + ': ' + esc(w.power.toUpperCase()) + '</span></div>' +
+      '<div class="a-rv-row">' +
+        tile(T('w.commits'), fmtNum(w.commits)) + tile(T('atlas.rank'), w.rank, 'hi') + tile(T('w.streak'), w.streak + 'd') + tile(T('w.stars'), String(w.stars)) +
+      '</div>' +
+      '<div class="a-rv-low"><div class="a-rv-mix"><p class="a-rv-l">' + esc(T('w.langs')) + '</p><div class="a-mix-bar">' +
+        w.languages.map(function (l, i) { return '<i style="flex:' + l[1] + ';background:' + ['#4c90f0', '#29a16a', '#d68a2e', '#8f99a8', '#5d6b7d'][i % 5] + '"></i>'; }).join('') + '</div>' +
+        '<ul class="a-rv-legend">' + w.languages.map(function (l, i) { return '<li><i style="background:' + ['#4c90f0', '#29a16a', '#d68a2e', '#8f99a8', '#5d6b7d'][i % 5] + '"></i>' + esc(l[0]) + ' <em class="mono">' + l[1] + '%</em></li>'; }).join('') + '</ul></div>' +
+        '<div class="a-rv-peak"><p class="a-rv-l">' + esc(T('atlas.peak')) + '</p><b>' + esc(cap(d('m', w.bestMonth))) + '</b><span>' + esc(cap(d('d', w.bestDay))) + '</span>' +
+        ext(w.source.url, w.source.label, 'a-link sm') + '</div></div></article>';
   }
   function drawSignals() {
     var days = App.heat.days;

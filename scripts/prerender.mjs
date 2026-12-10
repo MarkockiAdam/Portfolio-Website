@@ -30,7 +30,7 @@ html = html.replace(/(<(\w+)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)(<\/\2>)/g, (m, o
   EN[key] ? open + EN[key] + close : m);
 
 /* 3. render the JS-built containers in a real browser and copy their HTML */
-const IDS = ['projects', 'collab', 'quests', 'cv'];
+const IDS = ['projects', 'collab', 'wrapped', 'quests', 'cv'];
 const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.addInitScript(() => {

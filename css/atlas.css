@@ -804,3 +804,24 @@
 .a-pill.a-oss { color: var(--green); background: transparent; box-shadow: inset 0 0 0 1px rgba(114, 202, 155, .55); }
 /* globe labels are positioned by transform every frame: never transition it */
 .atlas .a-glabel { transition: opacity 200ms ease, border-color 160ms ease, background-color 160ms ease; }
+
+/* annual review (git wrapped) */
+.a-rv-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+.a-rv-k { padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); display: grid; gap: 6px; }
+.a-rv-k span { font: var(--label); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.a-rv-k b { font-size: 26px; font-weight: 600; color: var(--ink); }
+.a-rv-k.hi b { color: #72ca9b; }
+.a-rv-low { display: grid; grid-template-columns: 1fr 240px; gap: 24px; align-items: end; }
+.a-rv-l { font: var(--label); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+.a-rv-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
+.a-rv-legend li { display: flex; align-items: center; gap: 6px; }
+.a-rv-legend i { width: 8px; height: 8px; border-radius: 2px; }
+.a-rv-legend em { font-style: normal; color: var(--ink-3); font-size: 12px; }
+.a-rv-peak { display: grid; gap: 2px; justify-items: start; }
+.a-rv-peak b { font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
+.a-rv-peak span { color: var(--ink-2); margin-bottom: 8px; }
+.a-sage { color: #c6b3ff; background: rgba(140, 110, 255, .16); }
+@media (max-width: 760px) {
+  .a-rv-row { grid-template-columns: repeat(2, 1fr); }
+  .a-rv-low { grid-template-columns: 1fr; }
+}
