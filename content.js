@@ -134,6 +134,24 @@ window.SITE = {
         { label: "markockiadam.github.io", url: "https://markockiadam.github.io/One-Tool/" },
         { label: "GitHub", url: "https://github.com/MarkockiAdam/One-Tool" }
       ]
+    },
+    {
+      name: "Bindle",
+      platform: "macOS · Swift", status: "oss",           // used by the ATLAS style
+      wide: true, oss: true,
+      accent: "#d9822b",
+      kind: { en: "Finder replacement", pl: "Zamiennik Findera", fr: "Remplaçant du Finder" },
+      image: "assets/projects/bindle.png",
+      desc: {
+        en: "A simpler, faster Finder for your Mac. Search every disk in plain English (“big videos in downloads”), clear out duplicates and old installers with Clean Up, and give folders their own colours. Free and open source.",
+        pl: "Prostszy i szybszy Finder dla Twojego Maca. Szukaj na wszystkich dyskach zwykłym językiem („duże filmy w pobranych”), usuwaj duplikaty i stare instalatory narzędziem Clean Up i nadawaj folderom własne kolory. Darmowy i open source.",
+        fr: "Un Finder plus simple et plus rapide pour votre Mac. Cherchez sur tous vos disques en langage courant (« grosses vidéos dans téléchargements »), supprimez doublons et vieux installeurs avec Clean Up, et donnez à chaque dossier sa couleur. Gratuit et open source."
+      },
+      links: [
+        { label: "Free download (Mac)", url: "https://github.com/MarkockiAdam/Bindle/releases/latest/download/Bindle.zip" },
+        { label: "markockiadam.github.io", url: "https://markockiadam.github.io/Bindle/" },
+        { label: "GitHub", url: "https://github.com/MarkockiAdam/Bindle" }
+      ]
     }
   ],
 
