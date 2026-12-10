@@ -130,7 +130,6 @@ window.SITE = {
         fr: "Chaque tâche sur vos fichiers, à un glisser-déposer : 30 petits outils dans une seule app Mac. Compresser images, PDF et vidéos, convertir HEIC en JPG, fusionner des PDF, copier le texte d’une capture, couper des clips. Rien n’est envoyé en ligne. Gratuite et open source."
       },
       links: [
-        { label: "Free download (Mac)", url: "https://github.com/MarkockiAdam/One-Tool/releases/latest/download/One-Tool.dmg" },
         { label: "markockiadam.github.io", url: "https://markockiadam.github.io/One-Tool/" },
         { label: "GitHub", url: "https://github.com/MarkockiAdam/One-Tool" }
       ]
@@ -148,7 +147,6 @@ window.SITE = {
         fr: "Un Finder plus simple et plus rapide pour votre Mac. Cherchez sur tous vos disques en langage courant (« grosses vidéos dans téléchargements »), supprimez doublons et vieux installeurs avec Clean Up, et donnez à chaque dossier sa couleur. Gratuit et open source."
       },
       links: [
-        { label: "Free download (Mac)", url: "https://github.com/MarkockiAdam/Bindle/releases/latest/download/Bindle.zip" },
         { label: "markockiadam.github.io", url: "https://markockiadam.github.io/Bindle/" },
         { label: "GitHub", url: "https://github.com/MarkockiAdam/Bindle" }
       ]

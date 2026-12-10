@@ -197,6 +197,11 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
 .featured p { flex: 0; font-size: 18px; max-width: 30em; }
 
 .pactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+/* the whole tile opens the project's website; its buttons sit above that link */
+.card-link { position: absolute; inset: 0; z-index: 1; }
+.card-link:focus-visible { outline: none; }
+.project:has(.card-link:focus-visible) { outline: 2px solid var(--acc); outline-offset: 3px; }
+.project .pactions { position: relative; z-index: 2; }
 .pbtn {
   --n: 3px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px;
   font: 600 14px/1 var(--body); text-decoration: none; white-space: nowrap;
