@@ -78,8 +78,10 @@
       }).join('');
       var icon = p.image ? '<img class="app-icon" src="' + esc(p.image) + '" alt="" width="96" height="96" loading="lazy">' : '<span class="tile notch">' + PixelIcon(p.icon) + '</span>';
       var kind = p.kind ? (p.kind[lang] || p.kind.en) : '';
+      var site = links.filter(function (l) { return /^[\w.-]+\.[a-z]{2,}$/i.test(l.label); })[0] || primary;
+      var cover = site ? '<a class="card-link" href="' + esc(site.url) + '" target="_blank" rel="noopener" aria-label="' + esc(p.name + ' — ' + label(site)) + '"></a>' : '';
       return '<article class="project notch reveal' + (p.featured ? ' featured' : '') + (p.wide ? ' wide' : '') + '" style="--i:' + i + ';--acc:' + esc(p.accent || '#7fa6ff') + '">' +
-        '<div class="stage"><span class="glow"></span>' + icon + (kind ? '<span class="kind px">' + esc(kind) + '</span>' : '') + '</div>' +
+        cover + '<div class="stage"><span class="glow"></span>' + icon + (kind ? '<span class="kind px">' + esc(kind) + '</span>' : '') + '</div>' +
         '<div class="pbody">' +
           (p.badge ? '<span class="win notch">' + PixelIcon('trophy') + '<span>' + esc(T('work.winner')) + '</span></span>' : '') +
         (p.oss ? '<span class="win oss notch">' + PixelIcon('heart') + '<span>' + esc(T('work.oss')) + '</span></span>' : '') +
