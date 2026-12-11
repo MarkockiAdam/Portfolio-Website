@@ -20,6 +20,7 @@
     mail:   ['........', 'WWWWWWWW', 'WbWWWWbW', 'WWbWWbWW', 'WWWbbWWW', 'WWWWWWWW', 'WWWWWWWW', '........'],
     x:      ['W......W', '.W....W.', '..W..W..', '...WW...', '...WW...', '..W..W..', '.W....W.', 'W......W'],
     linkedin: ['LLLLLLLL', 'LWLLLLLL', 'LLLLLLLL', 'LWLWWWLL', 'LWLWLLWL', 'LWLWLLWL', 'LWLWLLWL', 'LLLLLLLL'],
+    youtube: ['........', '.RRRRRR.', 'RRRWRRRR', 'RRRWWRRR', 'RRRWWWRR', 'RRRWWRRR', 'RRRWRRRR', '.RRRRRR.'],
     instagram: ['.PPPPPP.', 'P.....OP', 'P.OOOO.P', 'P.O..O.P', 'P.O..O.P', 'P.OOOO.P', 'P......P', '.PPPPPP.'],
     calc:   ['SSSSSSSS', 'SCCCCCCS', 'SCKKKKCS', 'SSSSSSSS', 'SKSKSKSS', 'SSSSSSSS', 'SKSKSYYS', 'SSSSSSSS'],
     map:    ['BBGGGBBB', 'BGGGGGBB', 'BGGRGGBB', 'BBGGGGBB', 'BBBGGBBB', 'BBBBGGGB', 'BBBBGGGB', 'BBBBBBBB'],
