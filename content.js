@@ -102,19 +102,18 @@ window.SITE = {
     },
     {
       name: "Moss",
-      platform: "Desktop · Rust", status: "oss",          // used by the ATLAS style
-      wide: true, oss: true,                              // full-width card with an "Open source" badge
+      platform: "Desktop · Rust", status: "live",         // used by the ATLAS style
+      wide: true,
       accent: "#6f9e5a",
-      kind: { en: "Open-source notes", pl: "Notatki open source", fr: "Notes open source" },
+      kind: { en: "Notes for students", pl: "Notatki dla studentów", fr: "Notes pour étudiants" },
       image: "assets/projects/moss.png",
       desc: {
-        en: "Notes, classes and deadlines in one calm place: a fast, native notes app for students, built with Rust. Your notes stay real files on your computer. Free and open source.",
-        pl: "Notatki, zajęcia i terminy w jednym spokojnym miejscu: szybka, natywna aplikacja do notatek dla studentów, napisana w Rust. Notatki to zwykłe pliki na Twoim komputerze. Darmowa i open source.",
-        fr: "Notes, cours et échéances au même endroit, au calme : une app de notes native et rapide pour les étudiants, écrite en Rust. Vos notes restent de vrais fichiers sur votre ordinateur. Gratuite et open source."
+        en: "Notes, classes and deadlines in one calm place: a fast, native notes app for students, built with Rust. Your notes stay real files on your computer.",
+        pl: "Notatki, zajęcia i terminy w jednym spokojnym miejscu: szybka, natywna aplikacja do notatek dla studentów, napisana w Rust. Notatki to zwykłe pliki na Twoim komputerze.",
+        fr: "Notes, cours et échéances au même endroit, au calme : une app de notes native et rapide pour les étudiants, écrite en Rust. Vos notes restent de vrais fichiers sur votre ordinateur."
       },
       links: [
-        { label: "markockidev.github.io", url: "https://markockidev.github.io/Moss-Website/" },
-        { label: "GitHub", url: "https://github.com/MarkockiAdam/Moss" }
+        { label: "markockidev.github.io", url: "https://markockidev.github.io/Moss-Website/" }
       ]
     },
     {
