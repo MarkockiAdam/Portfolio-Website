@@ -79,7 +79,7 @@
         '<div class="a-cophead"><div><p class="a-cop-k mono">ATLAS · ' + esc(T('atlas.profiles')) + ' / AM-0001</p><h1 class="a-cop-t">' + esc(T('atlas.cop')) + '</h1></div>' +
           '<p class="a-cop-u"><span class="a-livebadge"><i></i>LIVE</span><span data-updated>' + esc(T('atlas.updated')) + ' —</span></p></div>' +
         sOverview() + sGraph() + sAssets() + sOps() + sSignals() + sTimeline() + sDossier() + sContact() +
-        '<footer class="a-foot"><span>© 2026 Adam Markocki · ' + esc(T('footer.made')) + '</span><span class="mono">SRC: GITHUB · APP STORE · TERRACRACOVIANUM.ORG</span></footer>' +
+        '<footer class="a-foot"><span>© 2026 Adam Markocki · ' + esc(T('footer.made')) + ' · ' + ext('https://www.youtube.com/@MarkockiAdam', 'YouTube', 'a-link sm') + '</span><span class="mono">SRC: GITHUB · APP STORE · TERRACRACOVIANUM.ORG</span></footer>' +
       '</main>' +
       '<div class="a-palette" hidden><div class="a-pal-box" role="dialog" aria-modal="true" aria-label="' + esc(T('atlas.search')) + '">' +
         '<div class="a-pal-in">' + ico('search') + '<input type="text" autocomplete="off" spellcheck="false" placeholder="' + esc(T('atlas.search')) + '…" aria-label="' + esc(T('atlas.search')) + '"><kbd>Esc</kbd></div>' +

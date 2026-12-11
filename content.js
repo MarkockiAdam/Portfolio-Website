@@ -17,6 +17,7 @@ window.SITE = {
     { label: "LinkedIn",    url: "https://www.linkedin.com/in/adam-markocki-98a037218/" },
     { label: "GitHub",      url: "https://github.com/MarkockiAdam" },
     { label: "Instagram",   url: "https://www.instagram.com/markockiadam/" },
+    { label: "YouTube",     url: "https://www.youtube.com/@MarkockiAdam" },
     { label: "TikTok",      url: "https://www.tiktok.com/@markockidev" }
   ],
 

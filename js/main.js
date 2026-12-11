@@ -151,7 +151,7 @@
   }
 
   function renderStatic() {
-    var soc = { 'X / Twitter': ['x', 'X'], 'LinkedIn': ['linkedin', 'LinkedIn'], 'Instagram': ['instagram', 'Instagram'] };
+    var soc = { 'X / Twitter': ['x', 'X'], 'LinkedIn': ['linkedin', 'LinkedIn'], 'Instagram': ['instagram', 'Instagram'], 'YouTube': ['youtube', 'YouTube'] };
     $('#about-socials').innerHTML = S.socials.filter(function (s) { return soc[s.label]; }).map(function (s) {
       return '<li><a class="sbtn notch" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + PixelIcon(soc[s.label][0]) + '<span>' + esc(soc[s.label][1]) + '</span></a></li>';
     }).join('');
