@@ -100,9 +100,7 @@
   }
 
   function mast() {
-    var date = new Date().toLocaleDateString(lang(), { month: 'long', year: 'numeric' });
     return '<section class="k-mast" id="k-top">' +
-      '<p class="k-dateline"><span>Kraków</span><span>·</span><span>' + esc(date) + '</span></p>' +
       '<h1 class="k-statement">' + heroTitle() + '</h1>' +
       '<p class="k-lede k-rv">' + T('hero.lede') + '</p>' +
       '<nav class="k-contents k-rv" aria-label="' + esc(T('ink.contents')) + '">' + [['k-made', 'ink.made'], ['k-essay', 'ink.essay'], ['k-collab', 'ink.collab'], ['k-chrono', 'ink.chrono'], ['k-contact', 'ink.write']].map(function (s) {

@@ -81,7 +81,6 @@ svg.mk path { fill: none; stroke: var(--red); stroke-width: 3.2; stroke-linecap:
 svg.mk.on path { stroke-dashoffset: 0; transition: stroke-dashoffset .75s cubic-bezier(.65, 0, .35, 1) calc(var(--d, 0ms) + var(--k, 0) * 380ms); }
 /* ---------- masthead ---------- */
 .k-mast { padding-top: clamp(56px, 9vw, 120px); position: relative; }
-.k-dateline { display: flex; gap: 10px; font: 500 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--rule); padding-bottom: 14px; margin: 0 0 clamp(32px, 6vw, 64px); max-width: none; }
 .k-page > .k-mast { max-width: none; }
 .k-statement { font: 500 clamp(46px, 8.4vw, 118px)/1.02 var(--serif); letter-spacing: -.035em; margin: 0; position: relative; z-index: 1; }
 .k-line { display: inline-block; }
