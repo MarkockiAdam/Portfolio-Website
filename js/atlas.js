@@ -196,7 +196,7 @@
 
   /* ---------- 02 assets ---------- */
   function statusPill(s) {
-    var map = { award: ['◆', 'award'], live: ['●', 'live'], beta: ['◐', 'beta'], oss: ['◇', 'oss'] }, m = map[s] || map.live;
+    var map = { award: ['◆', 'award'], live: ['●', 'live'], beta: ['◐', 'beta'], oss: ['◇', 'oss'], soon: ['○', 'soon'] }, m = map[s] || map.live;
     return '<span class="a-pill a-' + m[1] + '">' + m[0] + ' ' + esc(T('atlas.status.' + m[1])) + '</span>';
   }
   function sAssets() {
@@ -214,7 +214,7 @@
     var rows = S.projects.map(function (p, i) { return { p: p, id: 'p' + i, name: p.name, type: L(p.kind), platform: p.platform || '', status: p.status || 'live' }; });
     rows = rows.filter(function (r) { return state.filter === 'all' || (state.filter === 'ios' ? /iOS/.test(r.platform) : /mac|desktop/i.test(r.platform)); });
     if (state.sort.key) {
-      var order = { award: 0, live: 1, oss: 2, beta: 3 };
+      var order = { award: 0, live: 1, oss: 2, beta: 3, soon: 4 };
       rows.sort(function (a, b) {
         var x = a[state.sort.key], y = b[state.sort.key];
         if (state.sort.key === 'status') { x = order[x]; y = order[y]; }

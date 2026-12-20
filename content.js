@@ -22,7 +22,7 @@ window.SITE = {
   ],
 
   /* Projects. image: app icon in assets/projects/. accent: card colour. kind: short label.
-     badge: gold "winner" label. featured: wide card.
+     badge: gold "winner" label. featured: wide card. full: a whole row.
      links: any number of { label, url }. */
   projects: [
     {
@@ -149,6 +149,22 @@ window.SITE = {
       links: [
         { label: "markockiadam.github.io", url: "https://markockiadam.github.io/Bindle/" },
         { label: "GitHub", url: "https://github.com/MarkockiAdam/Bindle" }
+      ]
+    },
+    {
+      name: "LapisGo",
+      platform: "iOS", status: "soon",          // used by the ATLAS style
+      full: true,                       // one card across the whole row
+      accent: "#b8402e",
+      kind: { en: "Go board game", pl: "Gra planszowa Go", fr: "Jeu de go" },
+      image: "assets/projects/lapisgo.png",
+      desc: {
+        en: "Learn Go, the ancient board game, one stone at a time: 16 short lessons, 20 puzzles that come back so the ideas stick, and a computer opponent that grows with you. Coming soon to the App Store, free, with no ads and nothing to buy.",
+        pl: "Naucz się Go, starożytnej gry planszowej, kamień po kamieniu: 16 krótkich lekcji, 20 łamigłówek, które wracają, żeby wszystko zostało w głowie, i komputerowy przeciwnik, który rośnie razem z Tobą. Wkrótce w App Store, za darmo, bez reklam i bez zakupów.",
+        fr: "Apprenez le go, l’ancien jeu de plateau, une pierre à la fois : 16 courtes leçons, 20 problèmes qui reviennent pour que les idées restent, et un adversaire qui progresse avec vous. Bientôt sur l’App Store, gratuit, sans pub et sans achats."
+      },
+      links: [
+        { label: "markockiadam.github.io", url: "https://markockiadam.github.io/LapisGo/" }
       ]
     }
   ],
@@ -454,6 +470,7 @@ window.SITE = {
       "atlas.filter.all": "All",
       "atlas.status.live": "Live",
       "atlas.status.beta": "Beta",
+      "atlas.status.soon": "Coming soon",
       "atlas.status.award": "Award",
       "atlas.ops": "Operations · Terra Cracovianum",
       "atlas.signals": "Signals · GitHub",
@@ -661,6 +678,7 @@ window.SITE = {
       "atlas.filter.all": "Wszystkie",
       "atlas.status.live": "Dostępna",
       "atlas.status.beta": "Beta",
+      "atlas.status.soon": "Wkrótce",
       "atlas.status.award": "Nagroda",
       "atlas.ops": "Operacje · Terra Cracovianum",
       "atlas.signals": "Sygnały · GitHub",
@@ -868,6 +886,7 @@ window.SITE = {
       "atlas.filter.all": "Tous",
       "atlas.status.live": "En ligne",
       "atlas.status.beta": "Bêta",
+      "atlas.status.soon": "Bientôt",
       "atlas.status.award": "Primé",
       "atlas.ops": "Opérations · Terra Cracovianum",
       "atlas.signals": "Signaux · GitHub",
