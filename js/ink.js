@@ -138,17 +138,10 @@
   }
 
   function essay() {
-    var J = S.journey || [];
-    var find = function (re) { return J.filter(function (q) { return re.test(L(q.title) + ' ' + (q.title.en || '')); })[0]; };
-    var ir = find(/International|Stosunki|Relations/i), mont = find(/Montessori/i), terra = find(/Terra/i);
-    var note = function (n, q) { return q ? '<aside class="k-side" id="k-sn' + n + '"><b>' + n + '</b> <em>' + esc(L(q.when)) + '.</em> ' + esc(L(q.title)) + '. ' + esc(L(q.text)) + '</aside>' : ''; };
-    var ref = function (n) { return '<button type="button" class="k-ref" aria-controls="k-sn' + n + '" aria-expanded="false">' + n + '</button>'; };
     return '<section class="k-sec" id="k-essay"><h2 class="k-h">' + esc(T('ink.essay')) + '</h2>' +
-      '<div class="k-essay">' +
-        '<div class="k-para k-rv"><p class="k-drop">' + T('ink.essay.p1') + ref(1) + '</p>' + note(1, ir) + '</div>' +
-        '<figure class="k-fig k-rv"><img src="' + esc(S.photo) + '" alt="' + esc(S.name) + '" width="220" height="220" loading="lazy"><figcaption>' + esc(T('ink.fig')) + '</figcaption></figure>' +
-        '<div class="k-para k-rv"><p>' + T('about.p1') + ref(2) + '</p>' + note(2, terra) + '</div>' +
-        '<div class="k-para k-rv"><p>' + T('ink.essay.p3') + ref(3) + '</p>' + note(3, mont) + '</div>' +
+      '<div class="k-about k-rv">' +
+        '<img class="k-portrait" src="' + esc(S.photo) + '" alt="' + esc(S.name) + '" width="120" height="120" loading="lazy">' +
+        '<div class="k-about-text"><p>' + esc(T('ink.essay.p1')) + '</p><p>' + esc(T('ink.essay.p2')) + '</p><p class="k-proud">' + esc(T('ink.proud')) + '</p></div>' +
       '</div></section>';
   }
 
@@ -161,10 +154,10 @@
     return '<section class="k-sec" id="k-review"><h2 class="k-h">' + esc(T('ink.review').replace('{y}', W.year)) + '</h2>' +
       '<div class="k-bigs">' +
         item(W.commits, '', T('w.commits')) +
-        '<div class="k-big"><b>Top ' + top + '%</b><span>' + esc(T('ink.ofdevs')) + '<sup class="k-fn-ref">4</sup></span></div>' +
+        '<div class="k-big"><b>Top ' + top + '%</b><span>' + esc(T('ink.ofdevs')) + '<sup class="k-fn-ref">1</sup></span></div>' +
         item(W.streak, '', T('w.inarow')) +
       '</div>' +
-      '<p class="k-footnote"><sup>4</sup> ' + esc(T('ink.note.notdev')) + '</p>' +
+      '<p class="k-footnote"><sup>1</sup> ' + esc(T('ink.note.notdev')) + '</p>' +
       '<p class="k-small">' + esc(T('ink.review.src')) + ' ' + ext(W.source.url, W.source.label) + '</p>' +
     '</section>';
   }
@@ -215,7 +208,7 @@
     return '<section class="k-sec" id="k-chrono"><h2 class="k-h">' + esc(T('ink.chrono')) + '</h2>' +
       '<ol class="k-chrono"><i class="k-spine" aria-hidden="true"></i>' + (S.journey || []).map(function (q) {
         return '<li class="k-rv' + (q.gold ? ' gold' : '') + (q.next ? ' next' : '') + '"><p class="k-when">' + esc(L(q.when)) + '</p>' +
-          '<h3>' + esc(L(q.title)) + '</h3>' +
+          '<h3>' + (q.gold ? '<span data-mark="underline" data-mark-delay="300">' + esc(L(q.title)) + '</span>' : esc(L(q.title))) + '</h3>' +
           '<p>' + esc(L(q.text)) + '</p>' + (q.link ? '<p>' + ext(q.link.url, q.link.label + ' ↗') + '</p>' : '') + '</li>';
       }).join('') + '</ol></section>';
   }
@@ -262,14 +255,6 @@
       b.addEventListener('click', function () {
         var li = b.parentNode, open = b.getAttribute('aria-expanded') !== 'true';
         b.setAttribute('aria-expanded', open); li.classList.toggle('open', open);
-      });
-    });
-
-    /* sidenote refs: phones open the note inline */
-    $$('.k-ref').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var n = document.getElementById(b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true';
-        b.setAttribute('aria-expanded', open); if (n) { n.classList.toggle('open', open); }
       });
     });
 
