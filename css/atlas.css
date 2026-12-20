@@ -801,6 +801,7 @@
 .a-socials a, .a-term-actions .mono, .a-term-body { overflow-wrap: anywhere; }
 .a-empty { color: var(--ink-3); font-size: 14px; padding: 28px 4px; }
 
+.a-pill.a-soon { color: var(--muted, #8a93a6); background: transparent; box-shadow: inset 0 0 0 1px rgba(138, 147, 166, .5); }
 .a-pill.a-oss { color: var(--green); background: transparent; box-shadow: inset 0 0 0 1px rgba(114, 202, 155, .55); }
 /* globe labels are positioned by transform every frame: never transition it */
 .atlas .a-glabel { transition: opacity 200ms ease, border-color 160ms ease, background-color 160ms ease; }

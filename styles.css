@@ -736,5 +736,20 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
 .wide .pbody { padding: 24px 26px 26px; justify-content: flex-start; }
 .wide h3 { font-size: 28px; }
 .wide p { flex: 1; font-size: inherit; }
-@media (max-width: 980px) { .project.wide { grid-column: span 1; } .project.wide:last-child:nth-child(even) { grid-column: 1 / -1; } }
+@media (max-width: 980px) { .project.wide { grid-column: span 1; } .project.wide + .project.wide + .project.wide { grid-column: 1 / -1; } }
+
+/* a whole row (LapisGo): icon on the left, like the featured card */
+.project.full { grid-column: 1 / -1; flex-direction: row; }
+.full .stage { flex: 0 0 34%; height: auto; min-height: 240px; padding-top: 0; }
+.full .stage::after { left: auto; right: 0; top: 0; bottom: 0; width: 2px; height: auto; }
+.full .app-icon { width: 128px; height: 128px; border-radius: 28px; }
+.full .pbody { padding: 30px 36px; justify-content: center; }
+.full h3 { font-size: clamp(30px, 3.4vw, 40px); }
+.full p { flex: 0; font-size: 17px; max-width: 46em; }
+@media (max-width: 640px) {
+  .project.full { flex-direction: column; }
+  .full .stage { flex: none; height: 190px; min-height: 0; }
+  .full .stage::after { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 2px; }
+  .full .pbody { padding: 24px; }
+}
 @media (max-width: 640px) { .wide .stage { height: 190px; } }
