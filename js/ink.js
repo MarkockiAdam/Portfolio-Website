@@ -179,10 +179,11 @@
     return '<section class="k-sec" id="k-review"><h2 class="k-h">' + esc(T('ink.review').replace('{y}', W.year)) + '</h2>' +
       '<div class="k-bigs">' +
         item(W.commits, '', T('w.commits')) +
-        '<div class="k-big"><b><span data-mark="circle" data-mark-delay="600">Top ' + top + '%</span></b><span>' + esc(T('w.ofdevs')) + '</span></div>' +
+        '<div class="k-big"><b><span data-mark="circle" data-mark-delay="600">Top ' + top + '%</span></b><span>' + esc(T('ink.ofdevs')) + '<sup class="k-fn-ref">4</sup></span></div>' +
         item(W.streak, '', T('w.inarow')) +
       '</div>' +
       '<p class="k-note k-note-review" aria-hidden="true">' + esc(T('ink.note.notbad')) + '</p>' +
+      '<p class="k-footnote"><sup>4</sup> ' + esc(T('ink.note.notdev')) + '</p>' +
       '<p class="k-small">' + esc(T('ink.review.src')) + ' ' + ext(W.source.url, W.source.label) + '</p>' +
     '</section>';
   }

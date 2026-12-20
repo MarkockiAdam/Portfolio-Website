@@ -53,6 +53,7 @@
 
   /* ---------- toasts ---------- */
   function toast(title, text, icon) {
+    if (doc.dataset.skin === 'ink') return;   /* INK stays quiet: no pop-ups */
     if (doc.dataset.skin === 'atlas' && window.Atlas && Atlas.toast) return Atlas.toast(title, text, icon);
     var el = document.createElement('div');
     el.className = 'toast notch';
