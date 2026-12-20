@@ -56,7 +56,7 @@
     var langs = ['en', 'pl', 'fr'].map(function (l) {
       return '<button type="button" data-a-lang="' + l + '" aria-pressed="' + (l === lang()) + '">' + l.toUpperCase() + '</button>';
     }).join('');
-    var skins = '<button type="button" data-a-skin="pixel" aria-pressed="false">PIXEL</button><button type="button" data-a-skin="atlas" aria-pressed="true">ATLAS</button>';
+    var skins = '<button type="button" data-a-skin="pixel" aria-pressed="false">PIXEL</button><button type="button" data-a-skin="atlas" aria-pressed="true">ATLAS</button><button type="button" data-a-skin="ink" aria-pressed="false">INK</button>';
     var rail = SECTIONS.map(function (s, i) {
       return '<a href="#a-' + s[0] + '" data-a-nav="' + s[0] + '"><i class="a-step"></i>' + ico(s[0]) +
         '<span class="a-rl"><b><em>' + ('0' + (i + 1)) + '</em>' + esc(T(s[1])) + '</b><small data-sub="' + s[0] + '">' + esc(railSub(s[0])) + '</small></span><kbd>' + (i + 1) + '</kbd></a>';
@@ -844,6 +844,7 @@
     if (S.email) items.push({ g: 'atlas.pal.actions', label: T('atlas.copy'), hint: S.email, run: copyEmail });
     items.push({ g: 'atlas.pal.actions', label: T('atlas.declassify'), hint: 'CV', run: function () { go('dossier', null, true); later(function () { declassify(); }, 150); } });
     items.push({ g: 'atlas.pal.actions', label: T('atlas.pal.pixel'), hint: 'PIXEL', run: function () { App.setSkin('pixel'); } });
+    items.push({ g: 'atlas.pal.actions', label: T('atlas.pal.ink'), hint: 'INK', run: function () { App.setSkin('ink'); } });
     ['en', 'pl', 'fr'].forEach(function (l) { items.push({ g: 'atlas.pal.actions', label: 'Language → ' + l.toUpperCase(), hint: l.toUpperCase(), run: function () { App.setLang(l); openPalette(); } }); });
     return items;
   }

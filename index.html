@@ -37,9 +37,10 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Silkscreen&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Silkscreen&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="css/atlas.css">
+  <link rel="stylesheet" href="css/ink.css">
   <script>
     /* Set theme + language before paint so nothing flashes. */
     (function () {
@@ -52,7 +53,7 @@
       if (!l) { var n = (navigator.language || 'en').slice(0, 2); l = ['pl', 'fr'].indexOf(n) > -1 ? n : 'en'; }
       d.lang = l;
       /* Style: ?skin= wins, then the saved choice; none yet = show the first-visit picker. */
-      var k = (location.search.match(/[?&]skin=(pixel|atlas)/) || [])[1], saved = null;
+      var k = (location.search.match(/[?&]skin=(pixel|atlas|ink)/) || [])[1], saved = null;
       try { saved = localStorage.getItem('skin'); } catch (e) {}
       d.dataset.skin = k || saved || 'pixel';
       if (!k && !saved) d.dataset.picker = '1';
@@ -72,6 +73,7 @@
       <div class="skin-switch" role="group" data-i18n-label="skin.label" aria-label="Style">
         <button type="button" data-skin-set="pixel">PIXEL</button>
         <button type="button" data-skin-set="atlas">ATLAS</button>
+        <button type="button" data-skin-set="ink">INK</button>
       </div>
       <div class="lang" role="group" data-i18n-label="ui.lang" aria-label="Language">
         <button type="button" data-lang="en">EN</button>
@@ -205,6 +207,7 @@
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <div id="atlas" class="atlas" hidden></div>
+  <div id="ink" class="ink" hidden></div>
   <div id="boot" class="boot" aria-hidden="true"></div>
   <canvas id="dissolve" class="dissolve" aria-hidden="true"></canvas>
 
@@ -229,6 +232,11 @@
           <span class="pick-name">ATLAS</span>
           <span class="pick-desc" data-i18n="picker.atlas">An analyst console — maps, signals, networks and a classified file.</span>
         </button>
+        <button type="button" class="pick pick-ink" data-pick="ink">
+          <span class="pick-art"><span class="pick-paper"><i></i><i></i><i></i><i></i><i></i></span><svg class="pick-scribble" viewBox="0 0 200 60" aria-hidden="true"><path pathLength="1" d="M120 10 C150 4 190 14 186 32 C182 52 120 56 100 46 C84 38 92 18 126 12"/></svg></span>
+          <span class="pick-name">INK</span>
+          <span class="pick-desc" data-i18n="picker.ink">An essay on paper — read it slowly while a red marker takes notes.</span>
+        </button>
       </div>
       <p class="picker-hint" data-i18n="picker.hint">You can switch anytime in the top-right corner.</p>
     </div>
@@ -241,6 +249,7 @@
   <script src="js/worldmap-data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/atlas.js"></script>
+  <script src="js/ink.js"></script>
   <!-- Cloudflare Web Analytics (no cookies) -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "411c9fc28ce64dad9f8442b073c1a2a4"}'></script>
 </body>
