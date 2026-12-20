@@ -470,19 +470,6 @@
     addEventListener('pointerdown', finish, true); addEventListener('keydown', finish, true);
     timers.push(setTimeout(finish, end));
   }
-  /* Into INK: a sheet of paper with a torn edge slides up, the page changes under it, it slides away. */
-  function paperThen(done) {
-    var sh = document.createElement('div'); sh.className = 'k-sheet'; document.body.appendChild(sh);
-    sh.getBoundingClientRect();
-    sh.classList.add('in');
-    setTimeout(function () {
-      done();
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
-        sh.classList.remove('in'); sh.classList.add('out');
-        setTimeout(function () { sh.remove(); }, 600);
-      }); });
-    }, 430);
-  }
   /* Back to PIXEL: random pixel cover/uncover — paints only the new cells each frame. */
   function dissolveThen(done) {
     var cv = $('#dissolve'), ctx = cv.getContext('2d'), C = 28;
@@ -513,7 +500,7 @@
     if (k === doc.dataset.skin && !opts.force) return;
     var go = function () { applySkin(k); scrollTo(0, 0); };
     if (reduceMQ.matches || opts.instant) return go();
-    if (k === 'atlas') bootThen(go); else if (k === 'ink') paperThen(go); else dissolveThen(go);
+    if (k === 'atlas') bootThen(go); else if (k === 'ink') go(); else dissolveThen(go);
   }
   $$('[data-skin-set]').forEach(function (b) {
     b.addEventListener('click', function () { setSkin(b.dataset.skinSet); });
