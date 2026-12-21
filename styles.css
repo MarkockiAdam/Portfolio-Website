@@ -553,7 +553,8 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
 .picker-inner [data-i18n] { transition: opacity .18s ease; }
 .picker.switching .picker-inner [data-i18n] { opacity: 0; }
 .picker h1 { font-size: clamp(34px, 6vw, 64px); letter-spacing: -.035em; margin-bottom: clamp(28px, 5vh, 48px); }
-.picker-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; text-align: left; }
+.picker-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+.pick-ink .pick-name { font-family: "Newsreader", Georgia, serif; font-size: 19px; letter-spacing: .12em; }
 .pick {
   display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 22px; cursor: pointer; color: inherit; font: inherit;
   background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px;
@@ -562,7 +563,7 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
 .pick:hover, .pick:focus-visible { transform: translateY(-4px); background: rgba(255, 255, 255, .07); outline: none; }
 .pick-pixel:hover, .pick-pixel:focus-visible { border-color: #7fa6ff; }
 .pick-atlas:hover, .pick-atlas:focus-visible { border-color: #4c9aff; }
-.pick-art { position: relative; display: block; height: 170px; border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
+.pick-art { position: relative; display: block; height: 150px; border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
 .pick-pixel .pick-art { background: #3d6fe0; image-rendering: pixelated; }
 .pick-sky {
   position: absolute; inset: 0;
@@ -587,8 +588,9 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
   .picker-inner { padding-top: 28px; }
   .picker .picker-langs { display: flex; width: 100%; gap: 4px; }
   .picker .picker-langs button { flex: 1; justify-content: center; padding: 0 8px; gap: 7px; font-size: 15px; }
-  .picker-cards { grid-template-columns: 1fr; }
-  .pick-art { height: 120px; }
+  .picker-cards { grid-template-columns: 1fr; gap: 12px; }
+  .pick-art { height: 84px; }
+  .pick { padding-bottom: 16px; }
 }
 [data-picker] body { overflow: hidden; }
 

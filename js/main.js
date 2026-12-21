@@ -18,7 +18,7 @@
   /* ---------- sound (off by default, synthesized — no files) ---------- */
   var soundOn = store.get('sound') === 'on', actx = null;
   function blip(notes) {
-    if (!soundOn) return;
+    if (!soundOn || doc.dataset.skin === 'ink') return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       notes.forEach(function (f, i) {
@@ -53,6 +53,7 @@
 
   /* ---------- toasts ---------- */
   function toast(title, text, icon) {
+    if (doc.dataset.skin === 'ink') return;   /* INK stays quiet: no pop-ups */
     if (doc.dataset.skin === 'atlas' && window.Atlas && Atlas.toast) return Atlas.toast(title, text, icon);
     var el = document.createElement('div');
     el.className = 'toast notch';
@@ -174,6 +175,7 @@
     syncChest();
     paintIcons(); observeReveals();
     if (window.Atlas) Atlas.render();
+    if (window.Ink && Ink.render) Ink.render();
   }
   $$('.lang button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -193,12 +195,12 @@
   /* ---------- GitHub heatmap ---------- */
   var heatTotal = null;
   function updateHeatTotal() {
-    App.heat.total = heatTotal; if (window.Atlas) Atlas.onHeat();
+    App.heat.total = heatTotal; if (window.Atlas) Atlas.onHeat(); if (window.Ink && Ink.onHeat) Ink.onHeat();
     if (heatTotal === null) return;
     $('#heat-total').textContent = heatTotal < 0 ? T('code.error') : T('code.total').replace('{n}', heatTotal.toLocaleString(lang));
   }
   function renderHeat(days) {
-    App.heat.days = days; if (window.Atlas) Atlas.onHeat();
+    App.heat.days = days; if (window.Atlas) Atlas.onHeat(); if (window.Ink && Ink.onHeat) Ink.onHeat();
     var first = new Date(days[0].date + 'T00:00:00').getDay(), html = '';
     for (var i = 0; i < first; i++) html += '<i class="pad"></i>';
     days.forEach(function (d, k) {
@@ -245,7 +247,7 @@
   sections.forEach(function (s) { navIO.observe(s); });
   slots.forEach(function (s) { s.addEventListener('click', function () { blip([600]); }); });
   addEventListener('keydown', function (e) {
-    if (doc.dataset.skin === 'atlas' || doc.dataset.picker || e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
+    if (doc.dataset.skin !== 'pixel' || doc.dataset.picker || e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
     var n = parseInt(e.key, 10);
     if (n >= 1 && n <= slots.length) { e.preventDefault(); slots[n - 1].click(); }
   });
@@ -396,7 +398,7 @@
   }
   chest.addEventListener('click', function () { toggleChest(); });
   addEventListener('keydown', function (e) {
-    if (doc.dataset.skin === 'atlas' || doc.dataset.picker || e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
+    if (doc.dataset.skin !== 'pixel' || doc.dataset.picker || e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
     if (e.key === 'e' || e.key === 'E') {
       var r = $('#journey').getBoundingClientRect();
       if (r.top < innerHeight && r.bottom > 0) { e.preventDefault(); toggleChest(); }
@@ -411,24 +413,28 @@
   }
   function applySkin(k) {
     doc.dataset.skin = k;
-    $('#atlas').hidden = k !== 'atlas';
-    if (k === 'atlas') {
-      if (window.Sky && Sky.pause) Sky.pause();
-      if (window.Meadow && Meadow.pause) Meadow.pause();
-      if (window.Atlas) Atlas.show();
-    } else {
-      if (window.Atlas) Atlas.hide();
-      if (window.Sky && Sky.resume) Sky.resume();
-      if (window.Meadow && Meadow.resume) Meadow.resume();
-    }
+    var at = $('#atlas'), ik = $('#ink');
+    if (at) at.hidden = k !== 'atlas';
+    if (ik) ik.hidden = k !== 'ink';
     var m = $('meta[name="theme-color"]');
     if (m) m.content = k === 'atlas' ? '#0a0e13' : (doc.dataset.theme === 'night' ? '#0e1940' : '#3d6fe0');
+    if (k !== 'atlas' && window.Atlas) Atlas.hide();
+    if (k !== 'ink' && window.Ink && Ink.hide) Ink.hide();
+    if (k === 'pixel') {
+      if (window.Sky && Sky.resume) Sky.resume();
+      if (window.Meadow && Meadow.resume) Meadow.resume();
+    } else {
+      if (window.Sky && Sky.pause) Sky.pause();
+      if (window.Meadow && Meadow.pause) Meadow.pause();
+      if (k === 'atlas' && window.Atlas) Atlas.show();
+      if (k === 'ink' && window.Ink && Ink.show) Ink.show();
+    }
     syncSkinButtons();
   }
   function rememberSkin(k) {
     store.set('skin', k);
     if (/[?&]skin=/.test(location.search)) {
-      var q = location.search.replace(/([?&]skin=)(pixel|atlas)/, '$1' + k);
+      var q = location.search.replace(/([?&]skin=)(pixel|atlas|ink)/, '$1' + k);
       history.replaceState(null, '', location.pathname + q + location.hash);
     }
   }
@@ -490,12 +496,12 @@
   }
   function setSkin(k, opts) {
     opts = opts || {};
-    if (k !== 'pixel' && k !== 'atlas') return;
+    if (k !== 'pixel' && k !== 'atlas' && k !== 'ink') return;
     rememberSkin(k);
     if (k === doc.dataset.skin && !opts.force) return;
     var go = function () { applySkin(k); scrollTo(0, 0); };
     if (reduceMQ.matches || opts.instant) return go();
-    if (k === 'atlas') bootThen(go); else dissolveThen(go);
+    if (k === 'atlas') bootThen(go); else if (k === 'ink') go(); else dissolveThen(go);
   }
   $$('[data-skin-set]').forEach(function (b) {
     b.addEventListener('click', function () { setSkin(b.dataset.skinSet); });
@@ -529,8 +535,8 @@
         doc.removeAttribute('data-picker');
         pk.classList.remove('on');
         setTimeout(function () { pk.hidden = true; }, 350);
-        if (k === 'atlas') setSkin('atlas', { force: true }); else { rememberSkin('pixel'); applySkin('pixel'); }
-        if (once('ssc')) setTimeout(function () { toast(T('toast.title'), T('toast.ssc'), 'trophy'); }, k === 'atlas' ? 2200 : 1200);
+        if (k === 'atlas' || k === 'ink') setSkin(k, { force: true }); else { rememberSkin('pixel'); applySkin('pixel'); }
+        if (once('ssc')) setTimeout(function () { toast(T('toast.title'), T('toast.ssc'), 'trophy'); }, k === 'atlas' ? 2200 : k === 'ink' ? 1800 : 1200);
       });
     });
   }

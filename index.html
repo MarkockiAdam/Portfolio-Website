@@ -7,7 +7,7 @@
   <meta name="description" content="Adam Markocki — international relations student at Krakow University of Economics and iOS/Mac app developer from Kraków (BookWorm, Easel, SafePoland, Warashi). Apple Swift Student Challenge 2026 winner and president of the Terra Cracovianum think tank.">
   <meta name="author" content="Adam Markocki">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#3d6fe0">
+  <meta name="theme-color" content="#f6f1e7">
   <link rel="canonical" href="https://markockiadam.com/">
   <link rel="alternate" hreflang="en" href="https://markockiadam.com/?lang=en">
   <link rel="alternate" hreflang="pl" href="https://markockiadam.com/?lang=pl">
@@ -37,9 +37,9 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Silkscreen&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Silkscreen&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="css/atlas.css">
+  <link rel="stylesheet" href="css/ink.css">
   <script>
     /* Set theme + language before paint so nothing flashes. */
     (function () {
@@ -51,11 +51,8 @@
       if (ql) l = ql;
       if (!l) { var n = (navigator.language || 'en').slice(0, 2); l = ['pl', 'fr'].indexOf(n) > -1 ? n : 'en'; }
       d.lang = l;
-      /* Style: ?skin= wins, then the saved choice; none yet = show the first-visit picker. */
-      var k = (location.search.match(/[?&]skin=(pixel|atlas)/) || [])[1], saved = null;
-      try { saved = localStorage.getItem('skin'); } catch (e) {}
-      d.dataset.skin = k || saved || 'pixel';
-      if (!k && !saved) d.dataset.picker = '1';
+      /* One style for now: INK. (PIXEL and ATLAS are switched off; their code stays in the repo.) */
+      d.dataset.skin = 'ink';
     })();
   </script>
   <!--pre:jsonld--><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://markockiadam.com/#adam","name":"Adam Markocki","url":"https://markockiadam.com/","image":"https://markockiadam.com/assets/adam-illustrated.jpg","jobTitle":"International Relations student and app developer","description":"I’m Adam. I study international relations in Kraków and build apps for iPhone and Mac. Apple Swift Student Challenge winner 2026.","address":{"@type":"PostalAddress","addressLocality":"Kraków","addressCountry":"PL"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"Krakow University of Economics"},{"@type":"HighSchool","name":"Catholic Montessori High School of the Righteous Among the Nations, Kraków"}],"affiliation":[{"@type":"Organization","name":"Terra Cracovianum","url":"https://terracracovianum.org/"}],"award":"Apple Swift Student Challenge Winner 2026","knowsLanguage":["pl","en","fr"],"knowsAbout":["International relations","Geopolitics","iOS development","Swift","SwiftUI"],"email":"mailto:markockidev@icloud.com","sameAs":["https://x.com/MarkockiAdam","https://www.linkedin.com/in/adam-markocki-98a037218/","https://github.com/MarkockiAdam","https://www.instagram.com/markockiadam/","https://www.youtube.com/@MarkockiAdam","https://www.tiktok.com/@markockidev"]},{"@type":"WebSite","@id":"https://markockiadam.com/#site","url":"https://markockiadam.com/","name":"Adam Markocki · Portfolio","inLanguage":["en","pl","fr"],"publisher":{"@id":"https://markockiadam.com/#adam"}},{"@type":"ItemList","name":"Apps by Adam Markocki","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"SoftwareApplication","name":"SafePoland","description":"A guide to preparing for emergencies in Poland: emergency numbers and safety checklists in five languages. Works offline and collects no data.","applicationCategory":"MobileApplication","operatingSystem":"iOS","url":"https://apps.apple.com/app/id6770227009","author":{"@id":"https://markockiadam.com/#adam"}}},{"@type":"ListItem","position":2,"item":{"@type":"SoftwareApplication","name":"Easel","description":"A focus timer that slowly reveals a famous painting while you work. Stay focused, and the masterpiece is yours.","applicationCategory":"MobileApplication","operatingSystem":"iOS · iPadOS","url":"https://easelfocus.app/","author":{"@id":"https://markockiadam.com/#adam"}}},{"@type":"ListItem","position":3,"item":{"@type":"SoftwareApplication","name":"BookWorm","description":"A calm reading tracker for paper books, ebooks and audiobooks. Log a page in a second and keep your streak going.","applicationCategory":"MobileApplication","operatingSystem":"iOS · iPadOS","url":"https://ilovebookworm.com/","author":{"@id":"https://markockiadam.com/#adam"}}},{"@type":"ListItem","position":4,"item":{"@type":"SoftwareApplication","name":"TimeBox","description":"A minimalist time-blocking planner. Three top priorities a day, so you work on what actually matters.","applicationCategory":"MobileApplication","operatingSystem":"iOS","url":"https://apps.apple.com/app/id6756616721","author":{"@id":"https://markockiadam.com/#adam"}}},{"@type":"ListItem","position":5,"item":{"@type":"SoftwareApplication","name":"Warashi","description":"A flight recorder for your Mac. A quiet menu bar app that remembers what your Mac did, every five seconds, for a year.","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS","url":"https://warashi.app/","author":{"@id":"https://markockiadam.com/#adam"}}},{"@type":"ListItem","position":6,"item":{"@type":"SoftwareApplication","name":"Moss","description":"Notes, classes and deadlines in one calm place: a fast, native notes app for students, built with Rust. Your notes stay real files on your computer.","applicationCategory":"MobileApplication","operatingSystem":"Desktop · Rust","url":"https://markockidev.github.io/Moss-Website/","author":{"@id":"https://markockiadam.com/#adam"}}},{"@type":"ListItem","position":7,"item":{"@type":"SoftwareApplication","name":"One Tool","description":"Every file job, one drop away: 30 small tools in one Mac app. Compress images, PDFs and videos, convert HEIC to JPG, merge PDFs, copy text from screenshots, trim clips. Nothing is uploaded. Free and open source.","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS · Swift","url":"https://markockiadam.github.io/One-Tool/","author":{"@id":"https://markockiadam.com/#adam"}}},{"@type":"ListItem","position":8,"item":{"@type":"SoftwareApplication","name":"Bindle","description":"A simpler, faster Finder for your Mac. Search every disk in plain English (“big videos in downloads”), clear out duplicates and old installers with Clean Up, and give folders their own colours. Free and open source.","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS · Swift","url":"https://markockiadam.github.io/Bindle/","author":{"@id":"https://markockiadam.com/#adam"}}},{"@type":"ListItem","position":9,"item":{"@type":"SoftwareApplication","name":"LapisGo","description":"Learn Go, the ancient board game, one stone at a time: 16 short lessons, 20 puzzles that come back so the ideas stick, and a computer opponent that grows with you. Coming soon to the App Store, free, with no ads and nothing to buy.","applicationCategory":"MobileApplication","operatingSystem":"iOS","url":"https://markockiadam.github.io/LapisGo/","author":{"@id":"https://markockiadam.com/#adam"}}}]}]}</script><!--/pre:jsonld-->
@@ -69,10 +66,6 @@
       <span class="mark-name">Adam Markocki</span>
     </a>
     <div class="controls">
-      <div class="skin-switch" role="group" data-i18n-label="skin.label" aria-label="Style">
-        <button type="button" data-skin-set="pixel">PIXEL</button>
-        <button type="button" data-skin-set="atlas">ATLAS</button>
-      </div>
       <div class="lang" role="group" data-i18n-label="ui.lang" aria-label="Language">
         <button type="button" data-lang="en">EN</button>
         <button type="button" data-lang="pl">PL</button>
@@ -204,43 +197,16 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
-  <div id="atlas" class="atlas" hidden></div>
+  <div id="ink" class="ink" hidden></div>
   <div id="boot" class="boot" aria-hidden="true"></div>
   <canvas id="dissolve" class="dissolve" aria-hidden="true"></canvas>
-
-  <div id="skin-picker" class="picker" role="dialog" aria-modal="true" aria-labelledby="picker-title" hidden>
-    <div class="picker-inner">
-      <p class="picker-name">Adam Markocki</p>
-      <p class="picker-langlabel" id="picker-lang" data-i18n="picker.lang">Choose your language</p>
-      <div class="lang picker-langs" role="group" aria-labelledby="picker-lang">
-        <button type="button" data-lang="en"><span class="flag" aria-hidden="true">🇬🇧</span><span class="lname">English</span><span class="lcode">EN</span></button>
-        <button type="button" data-lang="pl"><span class="flag" aria-hidden="true">🇵🇱</span><span class="lname">Polski</span><span class="lcode">PL</span></button>
-        <button type="button" data-lang="fr"><span class="flag" aria-hidden="true">🇫🇷</span><span class="lname">Français</span><span class="lcode">FR</span></button>
-      </div>
-      <h1 id="picker-title" data-i18n="picker.title">How do you want to explore?</h1>
-      <div class="picker-cards">
-        <button type="button" class="pick pick-pixel" data-pick="pixel">
-          <span class="pick-art"><span class="pick-sky"></span><span class="pick-sun"></span><span class="pick-grass"></span></span>
-          <span class="pick-name">PIXEL</span>
-          <span class="pick-desc" data-i18n="picker.pixel">A playful pixel sky — apps, story and a treasure chest.</span>
-        </button>
-        <button type="button" class="pick pick-atlas" data-pick="atlas">
-          <span class="pick-art"><canvas class="pick-map" width="320" height="150"></canvas><span class="pick-scan"></span></span>
-          <span class="pick-name">ATLAS</span>
-          <span class="pick-desc" data-i18n="picker.atlas">An analyst console — maps, signals, networks and a classified file.</span>
-        </button>
-      </div>
-      <p class="picker-hint" data-i18n="picker.hint">You can switch anytime in the top-right corner.</p>
-    </div>
-  </div>
 
   <script src="content.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/sky.js"></script>
   <script src="js/meadow.js"></script>
-  <script src="js/worldmap-data.js"></script>
   <script src="js/main.js"></script>
-  <script src="js/atlas.js"></script>
+  <script src="js/ink.js"></script>
   <!-- Cloudflare Web Analytics (no cookies) -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "411c9fc28ce64dad9f8442b073c1a2a4"}'></script>
 </body>
