@@ -80,23 +80,10 @@
     }).join('<br>');
   }
 
-  function bar() {
-    var skins = ['pixel', 'atlas', 'ink'].map(function (k) {
-      return '<button type="button" data-k-skin="' + k + '" aria-pressed="' + (k === 'ink') + '">' + k.toUpperCase() + '</button>';
-    }).join('');
-    var langs = ['en', 'pl', 'fr'].map(function (l) {
+  function langs() {
+    return '<nav class="k-langs" aria-label="' + esc(T('ui.lang')) + '">' + ['en', 'pl', 'fr'].map(function (l) {
       return '<button type="button" data-k-lang="' + l + '" aria-pressed="' + (l === lang()) + '">' + l.toUpperCase() + '</button>';
-    }).join('');
-    var night = root.classList.contains('night');
-    return '<header class="k-bar">' +
-        '<a class="k-name" href="#k-top">' + esc(S.name) + '</a>' +
-        '<div class="k-ctrl">' +
-          '<div class="k-seg" role="group" aria-label="' + esc(T('skin.label')) + '">' + skins + '</div>' +
-          '<div class="k-seg" role="group" aria-label="' + esc(T('ui.lang')) + '">' + langs + '</div>' +
-          '<button type="button" class="k-night" data-k-night aria-label="' + esc(T('ui.theme')) + '" aria-pressed="' + night + '">' +
-            '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z"/></svg></button>' +
-        '</div>' +
-      '</header>';
+    }).join('<span aria-hidden="true">·</span>') + '</nav>';
   }
 
   function mast() {
@@ -239,14 +226,7 @@
 
   /* ---------- behaviour ---------- */
   function wire() {
-    $$('[data-k-skin]').forEach(function (b) { b.addEventListener('click', function () { App.setSkin(b.dataset.kSkin); }); });
     $$('[data-k-lang]').forEach(function (b) { b.addEventListener('click', function () { App.setLang(b.dataset.kLang); }); });
-    var nb = $('[data-k-night]');
-    nb.addEventListener('click', function () {
-      var on = !root.classList.contains('night');
-      root.classList.toggle('night', on); nb.setAttribute('aria-pressed', on);
-      App.store.set('inkNight', on ? '1' : '0'); setThemeColor();
-    });
 
     /* index: open an entry */
     $$('.k-row').forEach(function (b) {
@@ -291,13 +271,18 @@
 
   function render() {
     if (!state.visible) return;
-    root.innerHTML = bar() + '<main class="k-page">' + mast() + made() + essay() + review() + ledger() + collab() + youtube() + chrono() + appendix() + contact() + '</main>';
+    root.innerHTML = '<main class="k-page">' + langs() + mast() + made() + essay() + review() + ledger() + collab() + youtube() + chrono() + appendix() + contact() + '</main>';
     wire();
     drawLedger();
     var done = function () { markAll(); observe(); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (state.visible) done(); }); else done();
     done();
   }
+
+  /* night follows the device */
+  var dark = matchMedia('(prefers-color-scheme: dark)');
+  var onDark = function () { root.classList.toggle('night', dark.matches); setThemeColor(); };
+  if (dark.addEventListener) dark.addEventListener('change', onDark); else if (dark.addListener) dark.addListener(onDark);
 
   var rz;
   addEventListener('resize', function () { if (!state.visible) return; clearTimeout(rz); rz = setTimeout(markAll, 150); });
@@ -306,8 +291,7 @@
     render: render,
     show: function () {
       state.visible = true;
-      var saved = App.store.get('inkNight');
-      root.classList.toggle('night', saved === '1' || (saved == null && matchMedia('(prefers-color-scheme: dark)').matches));
+      root.classList.toggle('night', dark.matches);
       render(); setThemeColor();
     },
     hide: function () { state.visible = false; cancelAnimationFrame(state.raf); if (state.io) state.io.disconnect(); root.innerHTML = ''; },

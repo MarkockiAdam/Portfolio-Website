@@ -18,7 +18,7 @@
   /* ---------- sound (off by default, synthesized — no files) ---------- */
   var soundOn = store.get('sound') === 'on', actx = null;
   function blip(notes) {
-    if (!soundOn) return;
+    if (!soundOn || doc.dataset.skin === 'ink') return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       notes.forEach(function (f, i) {
@@ -413,8 +413,9 @@
   }
   function applySkin(k) {
     doc.dataset.skin = k;
-    $('#atlas').hidden = k !== 'atlas';
-    $('#ink').hidden = k !== 'ink';
+    var at = $('#atlas'), ik = $('#ink');
+    if (at) at.hidden = k !== 'atlas';
+    if (ik) ik.hidden = k !== 'ink';
     var m = $('meta[name="theme-color"]');
     if (m) m.content = k === 'atlas' ? '#0a0e13' : (doc.dataset.theme === 'night' ? '#0e1940' : '#3d6fe0');
     if (k !== 'atlas' && window.Atlas) Atlas.hide();
