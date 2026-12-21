@@ -1,109 +1,66 @@
 <!doctype html>
-<!-- Social share card (1200×630). Rendered to assets/og.jpg by scripts/make-og.mjs.
-     og-sky.png and og-globe.png are captured from the live site by the same script. -->
+<!-- Social share card (1200×630), INK style. Rendered to assets/og-v3.jpg by scripts/make-og.mjs. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Silkscreen&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@500&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1200px; height: 630px; overflow: hidden; background: #0b0c0e; }
-  body { position: relative; font-family: Inter, system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
-
-  /* left: the PIXEL world */
-  .sky { position: absolute; inset: 0 auto 0 0; width: 760px; background: url(og-sky.png) center / cover; image-rendering: pixelated; }
-  .sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 42, 120, .55), rgba(20, 42, 120, .15) 70%, transparent); }
-
-  /* right: the ATLAS console, with a stepped pixel edge where the two worlds meet */
-  .atlas {
-    position: absolute; inset: 0 0 0 auto; width: 540px; background-color: #0b0c0e;
-    background-image: radial-gradient(rgba(143, 153, 168, .16) 1px, transparent 1.3px); background-size: 18px 18px;
-    clip-path: polygon(80px 0, 100% 0, 100% 100%, 0 100%, 0 560px, 10px 560px, 10px 490px, 20px 490px, 20px 420px, 30px 420px, 30px 350px, 40px 350px, 40px 280px, 50px 280px, 50px 210px, 60px 210px, 60px 140px, 70px 140px, 70px 70px, 80px 70px);
-  }
-  .atlas::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 55% at 62% 72%, transparent 35%, rgba(11, 12, 14, .5)); pointer-events: none; }
-  .con { position: absolute; left: 740px; right: 36px; top: 30px; bottom: 30px; z-index: 2; font-family: Inter, sans-serif; color: #f6f7f9; }
-  .bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 9px; background: #121418; border: 1px solid #2e333b; }
-  .bar svg { width: 20px; height: 20px; fill: none; stroke: #4c90f0; stroke-width: 1.6; }
-  .bar b { font: 600 14px Inter, sans-serif; letter-spacing: .02em; }
-  .bar b span { color: #8f99a8; font-weight: 600; }
-  .live { margin-left: auto; display: flex; align-items: center; gap: 6px; font: 600 11px Inter, sans-serif; letter-spacing: .06em; color: #72ca9b; }
-  .live i { width: 7px; height: 7px; border-radius: 50%; background: #32a467; box-shadow: 0 0 8px #32a467; }
-  .cop { margin: 18px 2px 12px; }
-  .cop p { font: 500 11px "JetBrains Mono", monospace; letter-spacing: .08em; color: #8f99a8; }
-  .cop h2 { font: 600 25px/1.1 Inter, sans-serif; letter-spacing: -.02em; margin-top: 6px; }
-  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .kpi { position: relative; overflow: hidden; height: 104px; padding: 13px 14px; border-radius: 9px; background: #121418; border: 1px solid #2e333b; }
-  .kpi small { display: block; font: 600 10.5px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #8f99a8; }
-  .kpi .big { display: block; margin-top: 6px; font: 600 34px/1 Inter, sans-serif; letter-spacing: -.02em; }
-  .kpi .num { font-family: "JetBrains Mono", monospace; font-weight: 500; font-size: 30px; }
-  .kpi.status { background: radial-gradient(120% 120% at 0% 100%, rgba(35, 133, 81, .22), transparent 60%), #121418; }
-  .kpi.status .big { color: #72ca9b; text-shadow: 0 0 22px rgba(50, 164, 103, .4); }
-  .kpi em { display: block; margin-top: 7px; font: 400 11px "JetBrains Mono", monospace; font-style: normal; color: #8f99a8; position: relative; }
-  .kpi .delta { position: absolute; top: 13px; right: 12px; font: 600 11px "JetBrains Mono", monospace; color: #72ca9b; }
-  .kpi svg.spark { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 58%; }
-  .kpi > *:not(svg) { position: relative; z-index: 1; }
-  .globe { position: absolute; left: 50%; bottom: 34px; width: 410px; transform: translateX(-50%); }
-  .modes { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 6px; justify-content: flex-end; font: 500 12px "JetBrains Mono", monospace; letter-spacing: .06em; }
-  .modes span { padding: 7px 11px; border-radius: 6px; border: 1px solid #2e333b; background: rgba(18, 20, 24, .92); color: #c5cbd3; }
-  .modes span.on { background: #2d72d2; color: #fff; border-color: #2d72d2; }
-
-  /* content */
-  .content { position: absolute; left: 64px; top: 58px; width: 700px; z-index: 3; }
-  .url { display: inline-flex; align-items: center; gap: 10px; font: 400 15px Silkscreen, monospace; letter-spacing: .06em; color: #eaf0ff; text-transform: uppercase; }
-  .url b { width: 10px; height: 10px; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .25); }
-  .who { display: flex; align-items: center; gap: 24px; margin-top: 34px; }
-  .face { width: 124px; height: 124px; border-radius: 50%; object-fit: cover; object-position: 50% 32%; border: 4px solid #fff; box-shadow: 0 14px 40px rgba(6, 14, 50, .55); }
-  h1 { font: 700 76px/0.95 "Inter Tight", Inter, sans-serif; letter-spacing: -.045em; text-shadow: 0 2px 24px rgba(10, 25, 90, .5); }
-  .tag { margin-top: 26px; font: 600 32px/1.15 "Inter Tight", Inter, sans-serif; letter-spacing: -.02em; color: #fff; text-shadow: 0 2px 18px rgba(10, 25, 90, .55); }
-  .tag span { color: #cfe0ff; }
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-  .chip { display: inline-flex; align-items: center; gap: 9px; padding: 10px 14px; border-radius: 999px; font: 600 16px Inter, sans-serif; background: rgba(12, 22, 70, .55); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(6px); }
-  .chip.gold { background: #f7c948; color: #3a2a00; border-color: #f7c948; }
-  .chip img { width: 26px; height: 26px; padding: 3px; background: #3a2a00; border-radius: 4px; }
-  .apps { position: absolute; left: 64px; bottom: 48px; z-index: 3; display: flex; align-items: center; gap: 10px; }
-  .apps img { width: 42px; height: 42px; border-radius: 10px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .5), 0 8px 20px rgba(6, 14, 50, .5); }
-  .apps span { margin-left: 6px; white-space: nowrap; line-height: 1.35; font: 500 15px Inter, sans-serif; color: #e3ebff; text-shadow: 0 1px 10px rgba(10, 25, 90, .6); }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #f6f1e7; }
+  body { position: relative; color: #1b1a17; font-family: "Newsreader", Georgia, serif; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
+  .wrap { position: absolute; inset: 0; display: grid; grid-template-columns: 330px 1fr; gap: 64px; align-items: center; padding: 0 86px 0 92px; }
+  .portrait { width: 330px; height: 330px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px #d9d0bf, 0 0 0 10px #f6f1e7, 0 0 0 11px #d9d0bf; }
+  .name { font: 500 17px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #7d776b; margin-bottom: 26px; }
+  h1 { font-weight: 500; font-size: 82px; line-height: 1.02; letter-spacing: -.035em; position: relative; }
+  h1 span { position: relative; display: inline-block; }
+  .facts { list-style: none; margin-top: 44px; font-size: 25px; line-height: 1.38; color: #4a463e; }
+  .facts li { padding-left: 22px; position: relative; }
+  .facts li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: #1b1a17; }
+  .facts li + li { margin-top: 6px; }
+  .url { position: absolute; right: 86px; bottom: 40px; font: 500 17px/1 "JetBrains Mono", monospace; letter-spacing: .04em; color: #7d776b; }
+  .sig { position: absolute; left: 92px; bottom: 30px; font: 700 40px/1 "Caveat", cursive; color: #e0301e; }
+  svg.mk { position: absolute; overflow: visible; pointer-events: none; }
+  svg.mk path { fill: none; stroke: #e0301e; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .92; }
 </style>
 </head>
 <body>
-  <div class="sky"></div>
-  <div class="atlas"></div>
-  <div class="con">
-    <div class="bar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b>ATLAS <span>/ MARKOCKI</span></b><span class="live"><i></i>LIVE</span></div>
-    <div class="cop"><p>ATLAS · PROFILES / AM-0001</p><h2>Common Operating Picture</h2></div>
-    <div class="kpis">
-      <div class="kpi status"><small>Status</small><b class="big">Active</b><em>Open to collaboration</em></div>
-      <div class="kpi"><svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none"><defs><linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c90f0" stop-opacity=".32"/><stop offset="1" stop-color="#4c90f0" stop-opacity="0"/></linearGradient></defs><path d="{{SPARK}}L120 40L0 40Z" fill="url(#k)"/><path d="{{SPARK}}" fill="none" stroke="#4c90f0" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg><small>Contributions</small><span class="delta">+{{DELTA}} · 7d</span><b class="big num">{{TOTAL}}</b><em>github.com/MarkockiAdam</em></div>
-    </div>
-    <img class="globe" src="og-globe.png" alt="">
-    <div class="modes"><span>PIXEL</span><span class="on">ATLAS</span><span>EN · PL · FR</span></div>
-  </div>
-
-  <div class="content">
-    <div class="url"><b></b>markockiadam.com</div>
-    <div class="who">
-      <img class="face" src="../assets/adam-illustrated.jpg" alt="">
-      <h1>Adam<br>Markocki</h1>
-    </div>
-    <p class="tag">Passionate builder. <span>Student of IR.</span></p>
-    <div class="chips">
-      <span class="chip gold"><img src="trophy.svg" alt="">Swift Student Challenge Winner 2026</span>
-      <span class="chip">Terra Cracovianum · President</span>
-      <span class="chip">Kraków 🇵🇱</span>
+  <div class="wrap">
+    <img class="portrait" src="../assets/adam-illustrated.jpg" alt="">
+    <div>
+      <p class="name">Adam Markocki</p>
+      <h1>Passionate <span id="circle">builder</span>.<br><span id="under">Student of IR.</span></h1>
+      <ul class="facts">
+        <li>Apple Swift Student Challenge Winner 2026</li>
+        <li>Co-founder &amp; President, Terra Cracovianum</li>
+        <li>International Relations, Krakow University of Economics</li>
+      </ul>
     </div>
   </div>
-
-  <div class="apps">
-    <img src="../assets/projects/safepoland.png" alt="">
-    <img src="../assets/projects/easel.png" alt="">
-    <img src="../assets/projects/bookworm.png" alt="">
-    <img src="../assets/projects/timebox.png" alt="">
-    <img src="../assets/projects/warashi.png" alt="">
-    <img src="../assets/projects/moss.png" alt="">
-    <img src="../assets/projects/onetool.png" alt="">
-    <img src="../assets/projects/bindle.png" alt="">
-    <img src="../assets/projects/lapisgo.png" alt="">
-    <span>9 apps ·<br>6 think-tank tools</span>
-  </div>
-  </body>
+  <p class="sig">Adam M.</p>
+  <p class="url">markockiadam.com</p>
+<script>
+  /* the red marker, drawn the same way the site draws it */
+  function rng(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function draw(el, type, seed) {
+    var r = rng(seed), j = function (a) { return (r() - 0.5) * a; };
+    var w = el.offsetWidth, h = el.offsetHeight, P = 16, d = [];
+    if (type === 'circle') {
+      var cx = w / 2 + P, cy = h / 2 + P, rx = w / 2 + 12, ry = h / 2 + 4, pts = [];
+      for (var i = 0; i <= 46; i++) { var t = i / 46, a = -2.5 + t * Math.PI * 2 * 1.13, k = 1 + j(0.05) + (t > 0.85 ? 0.05 : 0);
+        pts.push((cx + Math.cos(a) * rx * k).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * k).toFixed(1)); }
+      d.push('M' + pts.join(' L'));
+    } else {
+      var y = h + P - 2;
+      d.push('M' + (P - 4) + ' ' + (y + j(3)) + ' Q' + (P + w / 2) + ' ' + (y + 6 + j(4)) + ' ' + (P + w + 6) + ' ' + (y - 1 + j(3)));
+      d.push('M' + (P + w - 6) + ' ' + (y + 7) + ' Q' + (P + w / 2) + ' ' + (y + 12 + j(3)) + ' ' + (P + w * 0.12) + ' ' + (y + 10 + j(3)));
+    }
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'mk'); svg.setAttribute('width', w + P * 2); svg.setAttribute('height', h + P * 2 + 12);
+    svg.style.left = -P + 'px'; svg.style.top = -P + 'px';
+    d.forEach(function (s) { var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', s); svg.appendChild(p); });
+    el.appendChild(svg);
+  }
+  document.fonts.ready.then(function () { draw(document.getElementById('circle'), 'circle', 18); draw(document.getElementById('under'), 'underline', 25); document.body.dataset.ready = '1'; });
+</script>
+</body>
 </html>
