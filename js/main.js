@@ -223,6 +223,8 @@
   fetch('https://github-contributions-api.jogruber.de/v4/' + encodeURIComponent(S.github) + '?y=last')
     .then(function (r) { if (!r.ok) throw r; return r.json(); })
     .then(function (j) {
+      /* a short or empty answer: keep the saved copy instead */
+      if (!j.contributions || j.contributions.length < 300) throw new Error('short');
       heatTotal = (j.total && (j.total.lastYear != null ? j.total.lastYear : 0)) || 0;
       heatShown = true; renderHeat(j.contributions); updateHeatTotal();
     })
