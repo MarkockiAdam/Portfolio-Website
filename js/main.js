@@ -116,6 +116,7 @@
 
   function renderJourney() {
     $('#quests').innerHTML = S.journey.map(function (q) {
+      if (q.between) return '<li class="quest between reveal"><p>' + esc(q.text[lang] || q.text.en) + '</p></li>';
       var cls = 'quest reveal' + (q.gold ? ' gold' : '') + (q.next ? ' next' : '');
       return '<li class="' + cls + '">' +
         '<span class="node notch">' + PixelIcon(q.next ? 'lock' : q.icon) + '</span>' +

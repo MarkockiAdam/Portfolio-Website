@@ -251,7 +251,8 @@ window.SITE = {
     source: { label: "git-wrapped.com", url: "https://git-wrapped.com/" }
   },
 
-  /* CV timeline — newest first. gold: true = highlighted. next: true = locked "next quest". */
+  /* CV timeline — newest first. gold: true = highlighted. next: true = locked "next quest".
+     between: true = a short line between two entries (text only, no date or title). They build up from the bottom. */
   journey: [
     {
       icon: "crown", next: true, when: { en: "Next quest", pl: "Następna misja", fr: "Prochaine quête" },
@@ -263,12 +264,28 @@ window.SITE = {
       }
     },
     {
+      between: true,
+      text: {
+        en: "Never tried this much. Never failed this much. Never learned this much.",
+        pl: "Nigdy tyle nie próbowałem. Nigdy tyle nie przegrywałem. Nigdy tyle się nie uczyłem.",
+        fr: "Jamais autant essayé. Jamais autant échoué. Jamais autant appris."
+      }
+    },
+    {
       icon: "trophy", gold: true, when: { en: "2026 · Apple", pl: "2026 · Apple", fr: "2026 · Apple" },
       title: { en: "Swift Student Challenge Winner", pl: "Zwycięzca Swift Student Challenge", fr: "Lauréat du Swift Student Challenge" },
       text: {
         en: "My iOS app SafePoland, a guide to preparing for emergency situations, was selected by Apple as a winning submission.",
         pl: "Moja aplikacja SafePoland, przewodnik przygotowania na sytuacje kryzysowe, została wybrana przez Apple jako zwycięskie zgłoszenie.",
         fr: "Mon app iOS SafePoland, un guide pour se préparer aux situations d’urgence, a été choisie par Apple parmi les projets lauréats."
+      }
+    },
+    {
+      between: true,
+      text: {
+        en: "Lost count of the failures. Kept the lessons.",
+        pl: "Porażek już nie liczę. Wnioski zostały.",
+        fr: "J’ai arrêté de compter les échecs. J’ai gardé les leçons."
       }
     },
     {
@@ -282,6 +299,14 @@ window.SITE = {
       link: { label: "terracracovianum.org", url: "https://terracracovianum.org/" }
     },
     {
+      between: true,
+      text: {
+        en: "More attempts. Bigger failures. Faster lessons.",
+        pl: "Więcej prób. Większe porażki. Szybsza nauka.",
+        fr: "Plus d’essais. De plus gros échecs. Des leçons plus rapides."
+      }
+    },
+    {
       icon: "globe", when: { en: "2024 — 2027", pl: "2024 — 2027", fr: "2024 — 2027" },
       title: { en: "International Relations", pl: "Stosunki międzynarodowe", fr: "Relations internationales" },
       text: {
@@ -291,12 +316,28 @@ window.SITE = {
       }
     },
     {
+      between: true,
+      text: {
+        en: "Tried even more things. Failed even more. Started learning from it.",
+        pl: "Próbowałem jeszcze więcej. Poniosłem jeszcze więcej porażek. Zacząłem się na nich uczyć.",
+        fr: "Essayé encore plus de choses. Échoué encore plus. Commencé à en tirer des leçons."
+      }
+    },
+    {
       icon: "book", when: { en: "2020 — 2024 · High school", pl: "2020 — 2024 · Liceum", fr: "2020 — 2024 · Lycée" },
       title: { en: "Catholic Montessori High School", pl: "Katolickie Liceum Montessori", fr: "Lycée catholique Montessori" },
       text: {
         en: "Full name: Catholic Montessori High School of the Righteous Among the Nations, Kraków. Graduated with the Matura in 2024.",
         pl: "Katolickie Liceum Montessori im. Sprawiedliwych wśród Narodów Świata w Krakowie. Matura 2024.",   // TODO: check official Polish name
         fr: "Lycée catholique Montessori des Justes parmi les Nations, Cracovie. Baccalauréat polonais (Matura) en 2024."
+      }
+    },
+    {
+      between: true,
+      text: {
+        en: "Tried many things. Failed many times.",
+        pl: "Próbowałem wielu rzeczy. Poniosłem wiele porażek.",
+        fr: "Essayé beaucoup de choses. Échoué beaucoup de fois."
       }
     }
   ],
