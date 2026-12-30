@@ -390,7 +390,7 @@
   function timelineItems() {
     var items = [];
     (S.journey || []).forEach(function (j) {
-      if (j.next) return;
+      if (j.next || j.between) return;
       var sp = parseSpan(L(j.when).split('·')[0]);
       var lane = j.gold ? 'award' : /education|liceum|lycée|school|relations|stosunki/i.test(L(j.title) + ' ' + j.icon) || j.icon === 'book' || j.icon === 'globe' ? 'edu' : 'work';
       items.push({ label: L(j.title), sub: L(j.text), lane: lane, span: sp, point: lane === 'award' });

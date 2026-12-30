@@ -192,6 +192,7 @@
   function chrono() {
     return '<section class="k-sec" id="k-chrono"><h2 class="k-h">' + esc(T('ink.chrono')) + '</h2>' +
       '<ol class="k-chrono"><i class="k-spine" aria-hidden="true"></i>' + (S.journey || []).map(function (q) {
+        if (q.between) return '<li class="k-rv between"><p>' + esc(L(q.text)) + '</p></li>';
         return '<li class="k-rv' + (q.gold ? ' gold' : '') + (q.next ? ' next' : '') + '"><p class="k-when">' + esc(L(q.when)) + '</p>' +
           '<h3>' + (q.gold ? '<span data-mark="underline" data-mark-delay="300">' + esc(L(q.title)) + '</span>' : esc(L(q.title))) + '</h3>' +
           '<p>' + esc(L(q.text)) + '</p>' + (q.link ? '<p>' + ext(q.link.url, q.link.label + ' ↗') + '</p>' : '') + '</li>';
